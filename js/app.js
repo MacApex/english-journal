@@ -57,6 +57,7 @@
     calMonth: limitDay.slice(0, 7),
     eventFilter: "all",
     sfxEnabled: true,
+    tourDone: false,
 
     // Synced learning progress (stored in Supabase learning_progress.progress)
     guide: {},
@@ -101,6 +102,7 @@
           vocabFilter: saved.vocabFilter || "all",
           openFolds: saved.openFolds || {},
           sfxEnabled: saved.sfxEnabled !== false,
+          tourDone: Boolean(saved.tourDone),
           guide: saved.guide || {},
           draft: saved.draft || "",
           answers: saved.answers || {},
@@ -128,6 +130,7 @@
         vocabFilter: state.vocabFilter,
         openFolds: state.openFolds,
         sfxEnabled: state.sfxEnabled,
+        tourDone: state.tourDone,
         guide: state.guide,
         draft: state.draft,
         answers: state.answers,
@@ -859,92 +862,59 @@
   function renderChrome() {
     const roleBadge = $("roleBadge");
     const authTrigger = $("authTrigger");
-    const heroGreeting = $("heroGreeting");
-    const todayDateLabel = $("todayDateLabel");
 
-    const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-    const dObj = new Date(Date.now() + 8 * 3600 * 1000);
-    todayDateLabel.textContent = `${nowDay} · ${weekdays[dObj.getUTCDay()]}`;
-
-    // Update SFX toggle button state
+    // Update SFX toggle & first-visit tour hint dot
     const sfxBtn = $("sfxToggleBtn");
     const sfxIcon = $("sfxIcon");
     if (sfxBtn && sfxIcon) {
       sfxBtn.setAttribute("aria-pressed", String(state.sfxEnabled));
       sfxIcon.textContent = state.sfxEnabled ? "🔊" : "🔇";
     }
-
-    // Update Real Level & XP bar
-    const xp = computePlayerXP();
-    if ($("levelBadge")) $("levelBadge").textContent = `Lv.${xp.level} ${xp.title}`;
-    if ($("xpFill")) $("xpFill").style.width = `${Math.max(8, xp.pct)}%`;
-    if ($("xpLabel")) $("xpLabel").textContent = `${xp.totalXp} XP · 距升级还差 ${xp.nextLevelXp - xp.inLevel}`;
-
-    if (isTeacher()) {
-      roleBadge.className = "role-badge role-teacher";
-      roleBadge.textContent = "🎓 Janice · 教师端";
-      authTrigger.textContent = "Janice 账号";
-      authTrigger.className = "btn btn-amber btn-sm";
-      heroGreeting.textContent = "Janice 教师指挥台 · Justin 成长进度";
-    } else if (isStudent()) {
-      roleBadge.className = "role-badge role-student";
-      roleBadge.textContent = "🧭 Justin · 冒险中";
-      authTrigger.textContent = "Justin 账号";
-      authTrigger.className = "btn btn-soft btn-sm";
-      heroGreeting.textContent = "Justin 的英语冒险营地";
-    } else {
-      roleBadge.className = "role-badge role-guest";
-      roleBadge.textContent = "👀 只读预览";
-      authTrigger.textContent = "登录账号";
-      authTrigger.className = "btn btn-primary btn-sm";
-      heroGreeting.textContent = "Justin 的英语冒险营地";
+    const tourBtn = $("tourStartBtn");
+    if (tourBtn) {
+      tourBtn.classList.toggle("pulse-hint", !state.tourDone);
     }
 
-    // Pulse KPI Grid
+    // Update compact Header Level, XP & Streak
+    const xp = computePlayerXP();
     const allDays = [...new Set([...runtime.entries.map((e) => e.date), ...Object.keys(state.history || {})])].filter(
       (d) => d >= START_DAY && d <= limitDay && dayActivityCount(d) > 0
     );
+    if ($("levelBadge")) $("levelBadge").textContent = `Lv.${xp.level}`;
+    if ($("xpFill")) $("xpFill").style.width = `${Math.max(10, xp.pct)}%`;
+    if ($("xpLabel")) $("xpLabel").textContent = `${xp.totalXp} XP`;
+    if ($("headerXpPill")) $("headerXpPill").title = `Lv.${xp.level} ${xp.title} · 距升级还差 ${xp.nextLevelXp - xp.inLevel} XP`;
+    if ($("headerStreak")) $("headerStreak").textContent = `🔥 ${allDays.length}天`;
+
+    const quickAddBtn = $("quickAddEntryBtn");
+    if (quickAddBtn) {
+      quickAddBtn.hidden = !isLoggedIn();
+      quickAddBtn.onclick = openEntryModal;
+    }
+
+    if (isTeacher()) {
+      roleBadge.className = "role-badge role-teacher";
+      roleBadge.textContent = "🎓 Janice";
+      authTrigger.textContent = "Janice";
+      authTrigger.className = "btn btn-amber btn-sm";
+    } else if (isStudent()) {
+      roleBadge.className = "role-badge role-student";
+      roleBadge.textContent = "🧭 Justin";
+      authTrigger.textContent = "Justin";
+      authTrigger.className = "btn btn-soft btn-sm";
+    } else {
+      roleBadge.className = "role-badge role-guest";
+      roleBadge.textContent = "只读预览";
+      authTrigger.textContent = "登录账号";
+      authTrigger.className = "btn btn-primary btn-sm";
+    }
+
+    // Primary Tab Rail
     const vocabList = allVocabWords();
     const learnedCount = vocabList.filter((v) => state.learnedWords.includes(v.word)).length;
     const finishedLessons = D.lessons.filter(([k]) => todayBank()[k]?.finished).length;
     const islandRun = arcade().island;
-    const islandStars = islandRun ? (islandRun.tries || []).filter((t) => t?.[0]?.ok).length : 0;
     const islandTotal = islandRun?.route?.length || 12;
-
-    $("pulseMeta").innerHTML = `
-      ${isLoggedIn() ? `<button type="button" class="btn btn-primary btn-sm" id="quickAddEntryBtn">${ICONS.plus} 记录新句子</button>` : ""}
-      <button type="button" class="btn btn-secondary btn-sm" id="quickCalBtn">📅 航海日历</button>
-    `;
-    if ($("quickAddEntryBtn")) $("quickAddEntryBtn").onclick = openEntryModal;
-    $("quickCalBtn").onclick = () => switchTab("calendar");
-
-    $("kpiGrid").innerHTML = `
-      <button type="button" class="kpi-card theme-green clickable" data-jump="lesson">
-        <span class="kpi-top"><span>🎯 今日闯关</span><span>+25 XP/步</span></span>
-        <span class="kpi-value">${finishedLessons} / ${D.lessons.length} 关</span>
-        <span class="kpi-sub">3 步微课 · 实时存档</span>
-      </button>
-      <button type="button" class="kpi-card theme-sea clickable" data-jump="island">
-        <span class="kpi-top"><span>⛵ 代词岛航行</span><span>+10 XP/★</span></span>
-        <span class="kpi-value">★ ${islandStars} / ${islandTotal}</span>
-        <span class="kpi-sub">已通关 ${(arcade().voyages || []).length} 轮航程</span>
-      </button>
-      <button type="button" class="kpi-card theme-amber clickable" data-jump="journal">
-        <span class="kpi-top"><span>📖 冒险手记</span><span>🔥 ${allDays.length}天</span></span>
-        <span class="kpi-value">${runtime.entries.length} 条句子</span>
-        <span class="kpi-sub">真人发音 + 改错高亮</span>
-      </button>
-      <button type="button" class="kpi-card theme-coral clickable" data-jump="practice">
-        <span class="kpi-top"><span>🎒 词汇背包</span><span>${Math.round((learnedCount / Math.max(1, vocabList.length)) * 100)}%</span></span>
-        <span class="kpi-value">${learnedCount} / ${vocabList.length}</span>
-        <span class="kpi-sub">支持高清正常/慢速跟读</span>
-      </button>
-    `;
-    $("kpiGrid").querySelectorAll("[data-jump]").forEach((btn) => {
-      btn.onclick = () => switchTab(btn.dataset.jump);
-    });
-
-    // Primary Tab Rail
     const g = computeGrammarSnapshot();
     const dueCount = Object.values(g.archive).filter((a) => a.status === "待复盘").length;
     const navItems = [
@@ -1753,9 +1723,8 @@
       <div class="section-head">
         <div>
           <h2>学习手记 · 双语句子对照档案</h2>
-          <p class="section-desc">保留 Justin 的每一句真实表达，绿色高亮显示具体修改点，点击喇叭可收听地道读音。</p>
+          <p class="section-desc">保留 Justin 的每一句真实表达，黄色高亮显示具体修改点，点击喇叭可收听地道读音。</p>
         </div>
-        ${isLoggedIn() ? `<button type="button" class="btn btn-primary btn-sm" id="addEntryTopBtn">${ICONS.plus} 新增一条手记</button>` : ""}
       </div>
 
       <div class="filter-bar">
@@ -1795,13 +1764,14 @@
       if (btn) btn.hidden = !(state.q || state.dateFilter || state.topicFilter || state.fixFilter !== "all");
     };
 
-    if ($("addEntryTopBtn")) $("addEntryTopBtn").onclick = openEntryModal;
-    $("journalSearch").oninput = (e) => {
-      state.q = e.target.value;
-      saveLocalCache();
-      syncResetBtn();
-      renderJournalRowsOnly();
-    };
+    if ($("journalSearch")) {
+      $("journalSearch").oninput = (e) => {
+        state.q = e.target.value;
+        saveLocalCache();
+        syncResetBtn();
+        renderJournalRowsOnly();
+      };
+    }
     $("journalDateSel").onchange = (e) => {
       state.dateFilter = e.target.value;
       saveLocalCache();
@@ -2948,6 +2918,7 @@
       e.preventDefault();
       switchTab("lesson");
     };
+    $("tourStartBtn").onclick = () => startGuidedTour(0);
     $("sfxToggleBtn").onclick = () => {
       state.sfxEnabled = !state.sfxEnabled;
       saveLocalCache();
@@ -2955,6 +2926,7 @@
       if (state.sfxEnabled) playSfx("pop");
     };
     $("authTrigger").onclick = openAuthModal;
+    bindTourControls();
     $("syncPill").onclick = () => {
       if (!isLoggedIn()) {
         openAuthModal();
@@ -3109,8 +3081,21 @@
       }
     };
 
-    // Keyboard shortcuts for 今日练习 Step 1 (keys 1/2/3)
+    // Keyboard shortcuts for Guided Tour & 今日练习 Step 1 (keys 1/2/3)
     document.addEventListener("keydown", (e) => {
+      if (tourRuntime.active) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          endGuidedTour(false);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          advanceTour(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          advanceTour(-1);
+        }
+        return;
+      }
       if (state.tab !== "lesson") return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (["1", "2", "3"].includes(e.key)) {
@@ -3133,6 +3118,276 @@
     window.addEventListener("hashchange", () => {
       if (location.hash === "#island") switchTab("island");
     });
+  }
+
+  // =========================================================================
+  // Interactive 6-Step Guided Onboarding Tour
+  // =========================================================================
+  const tourRuntime = {
+    active: false,
+    index: 0
+  };
+
+  const TOUR_STEPS = [
+    {
+      tab: "lesson",
+      selector: ".brand-group",
+      title: "欢迎来到英语冒险手记！",
+      body: "我是你的探险狐狸向导！顶部紧凑栏实时记录着你的真实等级、XP 经验条和坚持天数——每完成 1 步闯关、收集 1 个单词、在代词岛拿 1 颗星都会涨经验升级！",
+      interactive: () => `
+        <span>点一下试试狐狸队长的互动反馈：</span>
+        <button type="button" class="btn btn-amber btn-sm" id="tourHiFoxBtn">🦊 和狐狸队长击掌</button>
+      `,
+      bindInteractive: () => {
+        const btn = $("tourHiFoxBtn");
+        if (btn) {
+          btn.onclick = () => {
+            playSfx("correct");
+            cheerMascot();
+            burstStars(btn);
+            btn.textContent = "✨ 击掌成功！准备出发";
+          };
+        }
+      }
+    },
+    {
+      tab: "lesson",
+      selector: ".topbar-actions",
+      title: "第 1 步：登录通行证 & 实时同步",
+      body: "点击右上角「登录账号」，使用 Justin 学生账号登录后，你的每一次答题、造句和词汇打卡都会自动实时保存到 Supabase 云端；绿点亮起表示已同步，Janice 老师也能同步看到你的进步！",
+      interactive: () =>
+        isLoggedIn()
+          ? `<span>✓ 当前已登录 ${esc(runtime.profile.display_name)}，云端实时同步已开启！</span>`
+          : `
+            <span>想现在就登录你的学习账号吗？</span>
+            <button type="button" class="btn btn-primary btn-sm" id="tourLoginNowBtn">🔐 打开登录窗</button>
+          `,
+      bindInteractive: () => {
+        const btn = $("tourLoginNowBtn");
+        if (btn) {
+          btn.onclick = () => {
+            endGuidedTour(false);
+            openAuthModal();
+          };
+        }
+      }
+    },
+    {
+      tab: "lesson",
+      selector: ".lesson-layout > .card",
+      title: "第 2 步：每天 5 分钟「🎯 今日关卡」",
+      body: "系统会根据你的历史易错语法，每天推荐 1 个 5 分钟小关卡：先「选一选」（支持键盘 1/2/3 快捷键），再「填一填」，最后「自己写」一句真实经历，三步通关拿满 +75 XP！",
+      interactive: () => `
+        <span>点击试听本关的神经网络真人英语发音：</span>
+        <button type="button" class="audio-btn" id="tourSampleSpeakBtn">${ICONS.speaker} <span>试听例句</span> ${audioWavesMarkup()}</button>
+      `,
+      bindInteractive: () => {
+        const btn = $("tourSampleSpeakBtn");
+        if (btn) {
+          btn.onclick = () => {
+            speakEnglish("I tried a new game yesterday.", btn, 1.0);
+          };
+        }
+      }
+    },
+    {
+      tab: "island",
+      selector: ".island-shell",
+      title: "第 3 步：扬帆闯关「⛵ 代词岛」",
+      body: "内置 600 道 A1 代词实战题！一轮 12 题分为三关：选词启航 → 看中文填词 → 独立拼写。一次答对小船前进一步并点亮金星 ★；答错的题会自动归入「🗺️ 语法地图」帮你针对性巩固。",
+      interactive: null
+    },
+    {
+      tab: "practice",
+      selector: ".shadow-player",
+      title: "第 4 步：真人发音 & 「🎒 词汇背包」",
+      body: "这里有专属的「全词库连播跟读训练」播放器（每词自动留 1.8 秒停顿供大声跟读），下方每张单词卡都能切换「🔊 正常发音」与「🐢 0.72x 慢速」，学会了就点「+ 收入」装进背包！",
+      interactive: () => `
+        <span>马上试听一个核心单词（attitude 态度）：</span>
+        <div class="audio-group">
+          <button type="button" class="audio-btn" id="tourWordFastBtn">${ICONS.speaker} <span>正常</span> ${audioWavesMarkup()}</button>
+          <button type="button" class="audio-btn audio-slow" id="tourWordSlowBtn">🐢 慢速 ${audioWavesMarkup()}</button>
+        </div>
+      `,
+      bindInteractive: () => {
+        if ($("tourWordFastBtn")) {
+          $("tourWordFastBtn").onclick = (e) => {
+            speakEnglish("attitude", e.currentTarget, 1.0);
+            burstStars(e.currentTarget);
+          };
+        }
+        if ($("tourWordSlowBtn")) {
+          $("tourWordSlowBtn").onclick = (e) => {
+            speakEnglish("attitude", e.currentTarget, 0.72);
+          };
+        }
+      }
+    },
+    {
+      tab: "journal",
+      selector: ".filter-bar",
+      title: "第 5 步：复盘「📖 冒险手记」与查日历",
+      body: "「冒险手记」保存了你的每一句真实英文，黄色高亮直观标出修改点；随时可以按日期/主题搜索，或点右上角「记录新句子」。在「📅 航海日历」里还能看到坚持天数与每周成长报告！",
+      interactive: () => `
+        <span>你已经掌握全部玩法啦，随时可以再点顶部「🧭 新手指引」重温！</span>
+      `,
+      bindInteractive: null
+    }
+  ];
+
+  function positionTourElements() {
+    if (!tourRuntime.active) return;
+    const step = TOUR_STEPS[tourRuntime.index];
+    const spot = $("tourSpotlight");
+    const card = $("tourCard");
+    if (!spot || !card) return;
+
+    const target = document.querySelector(step.selector);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let rect;
+    if (target) {
+      const raw = target.getBoundingClientRect();
+      const pad = 6;
+      const top = Math.max(8, raw.top - pad);
+      const left = Math.max(8, raw.left - pad);
+      const right = Math.min(vw - 8, raw.right + pad);
+      const bottom = Math.min(vh - 8, raw.bottom + pad);
+      rect = {
+        top,
+        left,
+        width: Math.max(40, right - left),
+        height: Math.max(36, Math.min(vh * 0.56, bottom - top))
+      };
+    } else {
+      rect = { top: vh * 0.2, left: vw * 0.1, width: vw * 0.8, height: 120 };
+    }
+
+    spot.style.top = `${rect.top}px`;
+    spot.style.left = `${rect.left}px`;
+    spot.style.width = `${rect.width}px`;
+    spot.style.height = `${rect.height}px`;
+
+    // Measure card and place cleanly inside viewport without clipping
+    const cardRect = card.getBoundingClientRect();
+    const cw = cardRect.width || Math.min(390, vw - 28);
+    const ch = cardRect.height || 240;
+
+    let cardLeft = rect.left + rect.width / 2 - cw / 2;
+    cardLeft = Math.max(14, Math.min(vw - cw - 14, cardLeft));
+
+    let cardTop;
+    const spaceBelow = vh - (rect.top + rect.height) - 16;
+    const spaceAbove = rect.top - 16;
+    if (spaceBelow >= ch + 10) {
+      cardTop = rect.top + rect.height + 14;
+    } else if (spaceAbove >= ch + 10) {
+      cardTop = rect.top - ch - 14;
+    } else {
+      cardTop = Math.max(14, vh - ch - 16);
+    }
+
+    card.style.left = `${Math.round(cardLeft)}px`;
+    card.style.top = `${Math.round(cardTop)}px`;
+  }
+
+  function renderTourStep() {
+    const step = TOUR_STEPS[tourRuntime.index];
+    if (!step) return;
+
+    if (step.tab && state.tab !== step.tab) {
+      state.tab = step.tab;
+      saveLocalCache();
+      renderChrome();
+      renderView();
+    }
+
+    const total = TOUR_STEPS.length;
+    $("tourStepPill").textContent = `STEP ${tourRuntime.index + 1} / ${total}`;
+    $("tourTitle").textContent = step.title;
+    $("tourBody").textContent = step.body;
+
+    const interBox = $("tourInteractive");
+    if (typeof step.interactive === "function") {
+      interBox.hidden = false;
+      interBox.innerHTML = step.interactive();
+      if (typeof step.bindInteractive === "function") step.bindInteractive();
+    } else {
+      interBox.hidden = true;
+      interBox.innerHTML = "";
+    }
+
+    $("tourDots").innerHTML = TOUR_STEPS.map(
+      (_, i) => `<span class="tour-dot ${i === tourRuntime.index ? "active" : i < tourRuntime.index ? "done" : ""}"></span>`
+    ).join("");
+
+    $("tourPrevBtn").hidden = tourRuntime.index === 0;
+    $("tourNextBtn").textContent = tourRuntime.index === total - 1 ? "🎉 开始英语冒险！" : "下一步 →";
+
+    const target = document.querySelector(step.selector);
+    if (target) {
+      target.scrollIntoView({ behavior: "instant", block: "center" });
+    }
+    requestAnimationFrame(() => {
+      positionTourElements();
+      // Re-run once after any layout settle
+      setTimeout(positionTourElements, 80);
+    });
+  }
+
+  function startGuidedTour(startIndex = 0) {
+    tourRuntime.active = true;
+    tourRuntime.index = Math.max(0, Math.min(TOUR_STEPS.length - 1, startIndex));
+    $("tourOverlay").hidden = false;
+    playSfx("pop");
+    renderTourStep();
+  }
+
+  function advanceTour(delta) {
+    if (!tourRuntime.active) return;
+    const next = tourRuntime.index + delta;
+    if (next < 0) return;
+    if (next >= TOUR_STEPS.length) {
+      endGuidedTour(true);
+      return;
+    }
+    tourRuntime.index = next;
+    playSfx("pop");
+    renderTourStep();
+  }
+
+  function endGuidedTour(completed) {
+    tourRuntime.active = false;
+    $("tourOverlay").hidden = true;
+    state.tourDone = true;
+    saveLocalCache();
+    if (completed) {
+      playSfx("levelup");
+      cheerMascot();
+      burstStars($("tourStartBtn"));
+      switchTab("lesson");
+      toast("🎉 新手指引完成！开始你的英语冒险吧！", "success");
+    } else {
+      renderChrome();
+    }
+  }
+
+  function bindTourControls() {
+    $("tourCloseBtn").onclick = () => endGuidedTour(false);
+    $("tourSkipBtn").onclick = () => endGuidedTour(false);
+    $("tourPrevBtn").onclick = () => advanceTour(-1);
+    $("tourNextBtn").onclick = () => advanceTour(1);
+    window.addEventListener("resize", () => {
+      if (tourRuntime.active) positionTourElements();
+    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (tourRuntime.active) positionTourElements();
+      },
+      { passive: true }
+    );
   }
 
   function setupRealtime() {
