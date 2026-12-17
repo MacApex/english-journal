@@ -38,6 +38,30 @@ def slug_for(text: str, prefix: str) -> str:
     return f"{prefix}_{clean}_{h}" if clean else f"{prefix}_{h}"
 
 
+def find_node_bin() -> str:
+    found = shutil.which("node")
+    if found:
+        return found
+    for cand in [
+        "/usr/local/bin/node",
+        "/opt/homebrew/bin/node",
+        os.path.expanduser("~/.local/bin/node"),
+    ]:
+        if os.path.exists(cand):
+            return cand
+    nvm_dir = os.path.expanduser("~/.nvm/versions/node")
+    if os.path.isdir(nvm_dir):
+        versions = sorted(os.listdir(nvm_dir), reverse=True)
+        for v in versions:
+            cand = os.path.join(nvm_dir, v, "bin", "node")
+            if os.path.exists(cand):
+                return cand
+    return "node"
+
+
+NODE_BIN = find_node_bin()
+
+
 def load_existing_manifest() -> dict:
     node_code = (
         "const fs=require('fs'),vm=require('vm');"
@@ -45,7 +69,7 @@ def load_existing_manifest() -> dict:
         "const ctx={window:{}};vm.runInNewContext(code,ctx);"
         "console.log(JSON.stringify(ctx.window.AUDIO_MANIFEST||{}));"
     )
-    raw = subprocess.check_output(["node", "-e", node_code], text=True)
+    raw = subprocess.check_output([NODE_BIN, "-e", node_code], text=True)
     return json.loads(raw)
 
 
@@ -66,7 +90,7 @@ for (const q of (F.dailyQuiz || [])) {{
 }}
 console.log(JSON.stringify({{ words: [], sentences }}));
 """
-    raw = subprocess.check_output(["node", "-e", node_code], text=True)
+    raw = subprocess.check_output([NODE_BIN, "-e", node_code], text=True)
     out = json.loads(raw)
     if extra_json_path and os.path.exists(extra_json_path):
         with open(extra_json_path, "r", encoding="utf-8") as f:

@@ -1,0 +1,6 @@
+.DS_Store
+.env
+.env.*
+daily-updates/.*.json
+__pycache__/
+*.pyc
