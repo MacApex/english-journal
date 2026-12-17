@@ -83,5 +83,14 @@ window.AUDIO_MANIFEST = {
   "i’m good at drawing maps.": "./audio/sentences/s41_i-m-good-at-drawing-maps_667e41.m4a",
   "we want to visit the museum.": "./audio/sentences/s42_we-want-to-visit-the-museum_1a7230.m4a",
   "i often chat about my weekend plans.": "./audio/sentences/s43_i-often-chat-about-my-weeken_23d6b9.m4a",
-  "__vocab_shadowing__": "./audio/vocab_shadowing.m4a"
+  "__vocab_shadowing__": "./audio/vocab_shadowing.m4a",
+  "borrow": "./audio/vocab/vd_borrow_485ec2.m4a",
+  "polite": "./audio/vocab/vd_polite_f3c201.m4a",
+  "improve": "./audio/vocab/vd_improve_33c047.m4a",
+  "do you mind if i sit here?": "./audio/sentences/sd_do-you-mind-if-i-sit-here_a5cd02.m4a",
+  "do you mind if i borrow your pen?": "./audio/sentences/sd_do-you-mind-if-i-borrow-your_7e9a66.m4a",
+  "do you mind if i open the door?": "./audio/sentences/sd_do-you-mind-if-i-open-the-do_49b365.m4a",
+  "i tried an exciting game last night.": "./audio/sentences/sd_i-tried-an-exciting-game-las_a80da4.m4a",
+  "is this your notebook?": "./audio/sentences/sd_is-this-your-notebook_e3483a.m4a",
+  "my brother is good at cooking noodles.": "./audio/sentences/sd_my-brother-is-good-at-cookin_fbd64e.m4a"
 };
