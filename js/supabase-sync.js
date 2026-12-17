@@ -276,6 +276,18 @@
     return data;
   }
 
+  async function fetchDailyReports(limit = 30) {
+    const sb = initClient();
+    if (!sb) return [];
+    const { data, error } = await sb
+      .from("daily_reports")
+      .select("*")
+      .order("report_date", { ascending: false })
+      .limit(limit);
+    if (error) return [];
+    return data || [];
+  }
+
   function subscribeRealtime(handlers) {
     const sb = initClient();
     if (!sb) return null;
@@ -307,6 +319,11 @@
       )
       .on(
         "postgres_changes",
+        { event: "*", schema: "public", table: "daily_reports" },
+        () => handlers.onReportsChange && handlers.onReportsChange()
+      )
+      .on(
+        "postgres_changes",
         { event: "INSERT", schema: "public", table: "practice_events" },
         () => handlers.onEventsChange && handlers.onEventsChange()
       )
@@ -335,6 +352,7 @@
     deleteTeacherFeedback,
     fetchCustomVocab,
     addCustomVocab,
+    fetchDailyReports,
     subscribeRealtime
   };
 })();

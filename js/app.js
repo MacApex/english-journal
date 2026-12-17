@@ -68,6 +68,7 @@
     openFolds: {},
     calSelected: limitDay,
     calMonth: limitDay.slice(0, 7),
+    reportDate: "",
     eventFilter: "all",
     sfxEnabled: true,
     tourDone: false,
@@ -97,6 +98,7 @@
     entries: D.entries.slice().reverse(),
     customVocab: [],
     feedback: [],
+    reports: [],
     recentEvents: [],
     draftTimer: null
   };
@@ -720,10 +722,11 @@
   }
 
   async function refreshAuxiliaryTables() {
-    const [entries, feedback, vocab, events] = await Promise.all([
+    const [entries, feedback, vocab, reports, events] = await Promise.all([
       Cloud.fetchJournalEntries(),
       Cloud.fetchTeacherFeedback(),
       Cloud.fetchCustomVocab(),
+      Cloud.fetchDailyReports(30),
       isLoggedIn() ? Cloud.fetchRecentEvents(60) : Promise.resolve([])
     ]);
     if (Array.isArray(entries) && entries.length) {
@@ -731,6 +734,7 @@
     }
     runtime.feedback = feedback || [];
     runtime.customVocab = vocab || [];
+    runtime.reports = reports || [];
     runtime.recentEvents = events || [];
     renderAll();
   }
@@ -930,12 +934,14 @@
     const islandTotal = islandRun?.route?.length || 12;
     const g = computeGrammarSnapshot();
     const dueCount = Object.values(g.archive).filter((a) => a.status === "待复盘").length;
+    const hasTodayReport = runtime.reports.some((r) => r.report_date === nowDay);
     const navItems = [
       { id: "lesson", label: "🎯 今日关卡", count: `${finishedLessons}/${D.lessons.length}` },
       { id: "island", label: "⛵ 代词岛", count: islandRun ? `${islandRun.i}/${islandTotal}` : "600题" },
       { id: "journal", label: "📖 冒险手记", count: String(runtime.entries.length) },
       { id: "grammar", label: "🗺️ 语法地图", count: dueCount ? `${dueCount}待复盘` : String(Object.keys(g.counts).length) },
       { id: "practice", label: "🎒 词汇与写作", count: `${learnedCount}/${vocabList.length}` },
+      { id: "reports", label: "📋 每日反馈", count: hasTodayReport ? "今日新" : String(runtime.reports.length) },
       { id: "calendar", label: "📅 航海日历", count: `${allDays.length}天` }
     ];
     if (isTeacher()) {
@@ -2648,6 +2654,205 @@
   }
 
   // =========================================================================
+  // Tab: 每日反馈报告 (Student Daily Feedback Report)
+  // =========================================================================
+  function renderReportsTab() {
+    const view = $("view");
+    const reports = runtime.reports || [];
+    if (!reports.length) {
+      view.innerHTML = `
+        <div class="empty-state">
+          <strong style="font-size:18px">📋 暂无每日反馈报告</strong>
+          <p>每晚 19:00（工作日）自动批改当天练习后，这里会实时生成专属的当日反馈报告与提升建议。</p>
+          <button type="button" class="btn btn-primary btn-sm" id="goLessonFromEmpty">先去闯「🎯 今日关卡」</button>
+        </div>
+      `;
+      if ($("goLessonFromEmpty")) $("goLessonFromEmpty").onclick = () => switchTab("lesson");
+      return;
+    }
+
+    const activeDate = reports.some((r) => r.report_date === state.reportDate)
+      ? state.reportDate
+      : reports[0].report_date;
+    state.reportDate = activeDate;
+    const rep = reports.find((r) => r.report_date === activeDate) || reports[0];
+    const st = rep.stats || {};
+    const items = Array.isArray(rep.graded_items) ? rep.graded_items : [];
+    const strengths = Array.isArray(rep.strengths) ? rep.strengths : [];
+    const improvements = Array.isArray(rep.improvements) ? rep.improvements : [];
+    const teacherNotes = runtime.feedback.filter((f) => f.target_type === "weekly" && f.target_id === rep.report_date);
+
+    view.innerHTML = `
+      <div class="stack-lg">
+        <div class="row-between">
+          <div>
+            <p class="eyebrow">DAILY GRADING &amp; COACHING REPORT</p>
+            <h2 style="font-size:22px;line-height:30px">📋 每日学习批改与反馈报告</h2>
+            <p class="section-desc">每晚 19:00 自动批改当天练习记录，同步给出亮点总结、错题解析与明天提升建议。</p>
+          </div>
+          <div class="pill-filter-row" role="group" aria-label="切换报告日期">
+            ${reports
+              .slice(0, 7)
+              .map(
+                (r) =>
+                  `<button type="button" class="filter-pill" data-report-date="${esc(r.report_date)}" aria-pressed="${r.report_date === activeDate}">${esc(r.report_date)}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <section class="report-hero">
+          <div class="row-between">
+            <div class="row" style="gap:8px">
+              <span class="tag tag-accent" style="font-family:var(--font-mono)">${esc(rep.report_date)}</span>
+              <span class="tag">${esc(rep.author_name || "AI 学习助教")}</span>
+            </div>
+            <span class="report-score-pill">🌟 ${esc(rep.score_label || "稳步进步")}</span>
+          </div>
+          <h3 style="font-size:22px;line-height:30px">${esc(rep.headline)}</h3>
+          <p style="font-size:15px;line-height:24px;color:var(--ink-secondary)">${esc(rep.summary)}</p>
+
+          <div class="kpi-grid">
+            <div class="kpi-card theme-green">
+              <span class="kpi-top">今日关卡</span>
+              <span class="kpi-value">${esc(st.lessonProgress ?? "—")}</span>
+              <span class="kpi-sub">3 步专项练习</span>
+            </div>
+            <div class="kpi-card theme-sea">
+              <span class="kpi-top">代词岛表现</span>
+              <span class="kpi-value">${esc(st.islandAccuracy ?? "—")}</span>
+              <span class="kpi-sub">首次正确率</span>
+            </div>
+            <div class="kpi-card theme-amber">
+              <span class="kpi-top">句子与写作</span>
+              <span class="kpi-value">${esc(st.entriesCount ?? "—")}</span>
+              <span class="kpi-sub">当天有效英文产出</span>
+            </div>
+            <div class="kpi-card theme-coral">
+              <span class="kpi-top">词汇掌握</span>
+              <span class="kpi-value">${esc(st.vocabProgress ?? "—")}</span>
+              <span class="kpi-sub">核心词汇背包</span>
+            </div>
+          </div>
+        </section>
+
+        ${
+          items.length
+            ? `<section class="stack-sm">
+                <h3 style="font-size:18px;line-height:26px">✍️ 当日练习逐项批改</h3>
+                <div class="stack-sm">
+                  ${items
+                    .map((it) => {
+                      const vTag =
+                        it.verdict === "correct"
+                          ? `<span class="tag tag-success">✓ 做得对</span>`
+                          : it.verdict === "improve"
+                            ? `<span class="tag tag-amber">💡 可更地道</span>`
+                            : `<span class="tag tag-danger">⚠ 需重点巩固</span>`;
+                      return `
+                        <div class="report-item">
+                          <div class="row-between">
+                            <div class="row" style="gap:6px">
+                              <span class="tag">${esc(it.module || "练习")}</span>
+                              ${vTag}
+                            </div>
+                            ${it.suggested ? `<button type="button" class="audio-btn" data-speak="${esc(it.suggested)}">${ICONS.speaker} <span>听地道表达</span> ${audioWavesMarkup()}</button>` : ""}
+                          </div>
+                          ${it.prompt ? `<p style="font-size:13.5px;color:var(--ink-muted);font-weight:600">${esc(it.prompt)}</p>` : ""}
+                          ${it.student_answer ? `<div class="report-item-answer">你的作答：${esc(it.student_answer)}</div>` : ""}
+                          ${it.suggested ? `<div class="sentence-corrected" style="font-size:16px;padding:9px 12px">推荐表达：${esc(it.suggested)}</div>` : ""}
+                          ${it.feedback ? `<p class="entry-note">${esc(it.feedback)}</p>` : ""}
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        <div class="grid-2">
+          <section class="report-box strengths">
+            <h3 style="font-size:17px;color:var(--accent-lip)">✨ 今天做得特别棒</h3>
+            <ul>
+              ${strengths.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>坚持打开英语冒险手记，保持每日英文接触！</li>"}
+            </ul>
+          </section>
+
+          <section class="report-box improvements">
+            <h3 style="font-size:17px;color:var(--amber-lip)">🚀 提升建议与改进方向</h3>
+            <ul>
+              ${improvements.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>继续用英语描述今天的一件小事，练完顺手点喇叭跟读两遍。</li>"}
+            </ul>
+          </section>
+        </div>
+
+        ${
+          rep.next_step
+            ? `<section class="next-step-card">
+                <div style="flex:1;min-width:220px">
+                  <strong style="font-size:15px;color:var(--sea-dark);display:block;margin-bottom:4px">🎯 下一步行动小目标</strong>
+                  <p style="font-size:14.5px;color:var(--ink)">${esc(rep.next_step)}</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="reportGoLessonBtn">马上去练一关 →</button>
+              </section>`
+            : ""
+        }
+
+        ${
+          teacherNotes.length || isTeacher()
+            ? `<section class="card card-compact stack-sm">
+                <strong style="font-size:15px">🎓 Janice 老师补充寄语</strong>
+                ${teacherNotes.map((n) => `<div class="teacher-comment-box"><strong>${esc(n.author_name || "Janice")}：</strong>${esc(n.content)}</div>`).join("")}
+                ${
+                  isTeacher()
+                    ? `<form id="reportTeacherForm" class="inline-comment-form">
+                        <input id="reportTeacherInput" type="text" placeholder="Janice 老师对这份当日反馈报告补充一句点评…">
+                        <button type="submit" class="btn btn-amber btn-sm">补充发送</button>
+                      </form>`
+                    : ""
+                }
+              </section>`
+            : ""
+        }
+      </div>
+    `;
+
+    view.querySelectorAll("[data-report-date]").forEach((btn) => {
+      btn.onclick = () => {
+        state.reportDate = btn.dataset.reportDate;
+        renderReportsTab();
+      };
+    });
+    view.querySelectorAll("[data-speak]").forEach((btn) => {
+      btn.onclick = () => speakEnglish(btn.dataset.speak, btn, 1.0);
+    });
+    if ($("reportGoLessonBtn")) {
+      $("reportGoLessonBtn").onclick = () => switchTab("lesson");
+    }
+    if ($("reportTeacherForm")) {
+      $("reportTeacherForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const content = $("reportTeacherInput").value.trim();
+        if (!content) return;
+        try {
+          await Cloud.upsertTeacherFeedback({
+            targetType: "weekly",
+            targetId: rep.report_date,
+            authorId: runtime.user.id,
+            authorName: runtime.profile.display_name || "Janice",
+            content
+          });
+          toast("教师补充点评已实时同步！", "success");
+          await refreshAuxiliaryTables();
+        } catch (err) {
+          toast(err.message || "发送失败", "warn");
+        }
+      };
+    }
+  }
+
+  // =========================================================================
   // Tab 7: 教师工作台 (Janice Teacher Desk)
   // =========================================================================
   function formatEventSummary(ev) {
@@ -3410,6 +3615,10 @@
       onEntriesChange: () => refreshAuxiliaryTables(),
       onFeedbackChange: () => refreshAuxiliaryTables(),
       onVocabChange: () => refreshAuxiliaryTables(),
+      onReportsChange: () => {
+        refreshAuxiliaryTables();
+        toast("📋 收到新的每日学习反馈报告！", "success");
+      },
       onEventsChange: () => {
         if (isTeacher()) refreshAuxiliaryTables();
       },
@@ -3435,6 +3644,9 @@
         break;
       case "practice":
         renderPracticeTab();
+        break;
+      case "reports":
+        renderReportsTab();
         break;
       case "calendar":
         renderCalendarTab();

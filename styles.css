@@ -2060,6 +2060,98 @@ textarea {
 }
 
 /* ==========================================================================
+   Tab: 每日反馈报告 (Student Daily Feedback Report)
+   ========================================================================== */
+.report-hero {
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: var(--r-2xl);
+  box-shadow: 0 5px 0 var(--shadow-soft);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.report-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: var(--r-full);
+  background: var(--amber-bright);
+  border: 2px solid var(--border-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.report-item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-item-answer {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border);
+}
+
+.report-box {
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-box.strengths {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.report-box.improvements {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+}
+
+.report-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--ink);
+}
+
+.next-step-card {
+  background: var(--sea-soft);
+  border: 2px solid var(--sea-border);
+  border-radius: var(--r-xl);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
    Tab 7: Janice 教师指挥台
    ========================================================================== */
 .teacher-grid {
