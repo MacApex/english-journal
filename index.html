@@ -222,14 +222,78 @@ const quests=[
 [3,4,'These bikes are _.','这些自行车是他们的。'],[2,1,'I like _ bike.','我喜欢他的自行车。'],[1,2,'I can see _.','我能看见她。'],[0,2,'_ loves music.','她喜欢音乐。'],
 [1,1,'We help _.','我们帮助他。'],[3,2,'That hat is _.','那顶帽子是她的。'],[0,0,'_ play tennis.','我打网球。'],[2,3,'This is _ team.','这是我们的队伍。']
 ];
-const voyage=()=>({route:Array.from({length:12},(_,i)=>i),i:0,tries:[],input:'',round:1});
+// Append only: stored routes use numeric IDs, including the original 24.
+const islandPeople=['我','他','她','我们','他们','你'];
+const scenes=[
+['_ can swim.|会游泳','_ like~ music.|喜欢音乐','_ can sing.|会唱歌','_ want~ some water.|想喝点水','_ can jump.|会跳','_ play~ football.|踢足球','_ read~ every day.|每天读书','_ live~ here.|住在这里','_ can cook.|会做饭','_ need~ a pen.|需要一支笔','_ walk~ to school.|走路上学','_ can dance.|会跳舞','_ ride~ a bike.|骑自行车','_ like~ cats.|喜欢猫','_ can run fast.|跑得快','_ speak~ English.|说英语','_ play~ chess.|下国际象棋','_ eat~ rice.|吃米饭','_ love~ this song.|喜欢这首歌','_ can draw a boat.|会画小船','_ sit~ here.|坐在这里','_ like~ this film.|喜欢这部电影','_ get~ up early.|起得早','_ can help Dad.|能帮爸爸'],
+['Tom helps _.|汤姆帮助','Lily knows _.|莉莉认识','Dad calls _.|爸爸给@打电话','Sam sits with _.|萨姆和@坐在一起','Ben can see _.|小本能看见','Mum is with _.|妈妈和@在一起','The dog likes _.|小狗喜欢','This gift is for _.|这个礼物是给@的','May runs with _.|梅和@一起跑步','Dad waits for _.|爸爸等','Anna plays with _.|安娜和@一起玩','The cat is near _.|猫在@旁边','Jack can hear _.|杰克能听见','Mum loves _.|妈妈爱','The teacher asks _.|老师问','Tom walks with _.|汤姆和@一起走','The ball is behind _.|球在@后面','Lily smiles at _.|莉莉对@微笑','Sam talks to _.|萨姆和@说话','Grandpa reads to _.|爷爷读书给@听','Dad looks at _.|爸爸看着','The baby sees _.|宝宝看见','This cake is for _.|这块蛋糕是给@的','Ben swims with _.|小本和@一起游泳']
+];
+for(const [k,rows] of scenes.entries())for(const row of rows){
+ const [en,zh]=row.split('|');
+ islandPeople.forEach((who,p)=>quests.push([k,p,en.replace('~',p===1||p===2?'s':''),(k?(zh.includes('@')?zh.replace('@',who):zh+who):who+zh)+'。']))
+}
+const things='bag书包 pen钢笔 bike自行车 desk书桌 coat外套 cup杯子 kite风筝 ball球 watch手表 ticket票 chair椅子 key钥匙 camera相机 map地图 pencil铅笔 box盒子 ruler尺子 guitar吉他 toy玩具 shirt衬衫 shoe鞋子 phone手机 book书 hat帽子'.split(' ');
+things.forEach((item,j)=>{
+ const [,noun,zh]=item.match(/^([a-z]+)(.+)$/);
+ islandPeople.forEach((who,p)=>{
+ const unit='个 支 辆 张 件 个 只 个 块 张 把 把 台 张 支 个 把 把 个 件 只 部 本 顶'.split(' ')[j];
+ const a=who+'的'+zh, b=who+'的';
+ const pair=[['This is _ '+noun+'.','这是'+a+'。'],['Where is _ '+noun+'?',a+'在哪里？'],['Is that _ '+noun+'?','那是'+a+'吗？'],['_ '+noun+' is here.',a+'在这里。']][j%4];
+ quests.push([2,p,...pair]);
+ const pair2=[['That '+noun+' is _.','那'+unit+zh+'是'+b+'。'],['Is this '+noun+' _?','这'+unit+zh+'是'+b+'吗？'],['The '+noun+' is _.',zh+'是'+b+'。'],['This '+noun+' is _.','这'+unit+zh+'是'+b+'。']][j%4];
+ quests.push([3,p,...pair2])
+ })
+});
+function shuffleIsland(list){
+ for(let j=list.length-1;j>0;j--){const a=Math.floor(Math.random()*(j+1));[list[a],list[j]]=[list[j],list[a]]}
+ return list
+}
+function focusStats(history){
+ const stats=islandTypes.map((name,k)=>({name,k,total:0,wrong:0,people:[]}));
+ for(const run of history.filter(r=>!r.review).slice(-6)){
+  run.tries.forEach((t,i)=>{
+   if(!t?.length)return;
+   const [k,p]=quests[run.route[i]],s=stats[k];s.total++;
+   if(!t[0].ok){s.wrong++;s.people.push(p)}
+  })
+ }
+ return stats.filter(s=>s.wrong>=2&&s.wrong/s.total>=.25).sort((a,b)=>b.wrong/(b.total+2)-a.wrong/(a.total+2))
+}
+function voyage(reviewOf=null){
+ const history=arcade().voyages||[],weak=focusStats(history),recent=new Map(),seen=new Map();
+ history.forEach((run,j)=>run.route.forEach(id=>{recent.set(quests[id][2],j);seen.set(id,j)}));
+ const plan=[];
+ if(reviewOf)reviewOf.forEach(id=>plan.push(quests[id].slice(0,2)));
+ else for(let stage=0;stage<3;stage++){
+  const types=[0,1,2,3];
+  if(stage&&weak.length){
+   const target=weak[(stage-1)%weak.length];
+   const other=shuffleIsland(types.filter(k=>!weak.some(s=>s.k===k))).sort((a,b)=>plan.filter(v=>v[0]===b).length-plan.filter(v=>v[0]===a).length)[0];
+   if(other!==undefined)types[other]=target.k;
+  }
+  for(const k of shuffleIsland(types)){
+   const fav=weak.find(s=>s.k===k)?.people;
+   plan.push([k,fav&&plan.filter(v=>v[0]===k).length%2===0?fav[Math.floor(Math.random()*fav.length)]:null])
+  }
+ }
+ const used=new Set(),route=[],orders=[];
+ for(const [k,p] of plan){
+  const candidates=shuffleIsland(quests.map((_,j)=>j).filter(j=>quests[j][0]===k&&!used.has(quests[j][2])));
+  const rank=j=>{const last=recent.get(quests[j][2])??-100;return (last>=history.length-2?10000:0)+(p!=null&&quests[j][1]!==p?1000:0)+(seen.has(j)?100:0)+Math.max(-10,last-history.length)};
+  candidates.sort((a,b)=>rank(a)-rank(b));
+  const id=candidates[0];used.add(quests[id][2]);route.push(id);orders.push(shuffleIsland([...new Set(islandWords[quests[id][1]])]))
+ }
+ return {route,orders,focus:weak.slice(0,2).map(s=>s.name),i:0,tries:[],input:'',review:!!reviewOf,round:history.length+1}
+}
 const islandWin=(r,i)=>r.tries[i]?.some(a=>a.ok);
 function island(move=false){
 const web=typeof edit==='function',locked=web&&(!owner||rev<0||conflict);
 const r=arcade().island||voyage(),i=r.i,n=r.route.length,done=i>=n,idx=r.route[Math.min(i,n-1)], [type,person,line,cn]=quests[idx],answer=islandWords[person][type],tries=r.tries[i]||[],won=!!islandWin(r,i),stage=Math.min(2,Math.floor(i/4)),stars=r.tries.filter(t=>t?.[0]?.ok).length,count=i+Number(won),pos=7+count/n*85;
 const root=$('view');
 function commit(){r.day=nowDay;arcade().island=r;if(web){pending={version:rev,progress:snapshot()};save();statusText('正在同步…');flush()}else save()}
-const options=[...new Set(islandWords[person])];options.splice(0,0,...options.splice((idx+1)%options.length));
+const options=r.orders?.[i]||[...new Set(islandWords[person])];
+const focus=done?focusStats([...(arcade().voyages||[]),r])[0]:null;
+if(!locked&&!arcade().island)commit();
 const missed=r.route.filter((_,j)=>r.tries[j]?.length&&!r.tries[j][0].ok);
 root.innerHTML=`<section class="isle">
 <div class="iscore"><strong>代词岛航行记</strong><span>航程 ${count} / ${n}　<b>★ ${stars}</b></span></div>
@@ -250,12 +314,14 @@ root.innerHTML=`<section class="isle">
 <div class="ibo">${locked?'<p class="ilock">'+(conflict?'请先处理上方版本冲突。':owner?'正在读取进度…':'当前只读 · 点顶部「编辑登录」开始航行。')+'</p>':''}
 ${done?`<h2>抵达宝藏岛！</h2><p>首次答对 ${stars} / ${n}　·　重试后答对 ${n-stars} 题</p>
 ${islandTypes.map((t,k)=>{const ids=r.route.map((q,j)=>quests[q][0]===k?j:-1).filter(j=>j>=0);return ids.length?'<p>'+t+'　'+ids.filter(j=>r.tries[j][0].ok).length+' / '+ids.length+'</p>':''}).join('')}
-${missed.length?'<button id="retry">再练错题 · '+missed.length+'</button> ':''}<button id="again">新航程 →</button>`:
-`<div class="ilevel">${r.review?'错题返航':('第 '+(stage+1)+' 关　'+['选词启航','看中文填词','独立拼写'][stage])}　·　第 ${i+1} 题</div>
+${focus?'<p class="iyes itip">下轮重点：'+focus.name+'。最近的常规航程中，'+focus.total+' 题中有 '+focus.wrong+' 题首次答错。<br>'+islandHints[focus.k]+'</p>':''}
+${missed.length?'<button id="retry">换句再练 · '+missed.length+'</button> ':''}<button id="again">新航程 →</button>`:
+`<div class="ilevel">${r.review?'同类新题':('第 '+(stage+1)+' 关　'+['选词启航','看中文填词','独立拼写'][stage])}　·　第 ${i+1} 题</div>
+${!r.review&&r.focus?.length&&i===0?'<small>本轮加强 · '+r.focus.join('、')+'</small>':''}
 <h2>${line.replace('_','<em>'+(won?answer:'____')+'</em>')}</h2><div>${cn}</div>
 ${won?'':stage===0&&!r.review?'<div class="ipicks">'+options.map(w=>'<button data-guess="'+w+'">'+w+'</button>').join('')+'</div>':`<form id="ifill"><input maxlength="20" aria-label="英文代词" placeholder="填一个英文单词" autocomplete="off" spellcheck="false" value="${esc(r.input)}"><button>检查</button></form>`}
-<div aria-live="polite" class="itip ${won?'iyes':tries.length?'ino':''}">${won?(tries.length===1?'★ 首次答对！':'✓ 修正成功！')+islandTypes[type]+' · '+islandHints[type]:tries.length?'再试试。'+islandHints[type]+(tries.length>=2?' 提示：'+answer:''):stage===1?'词库　'+options.join(' / '):'答对前进一格，第一次答对得一颗星。'}</div>
-${won?'<button id="inext">'+(count===n?'查看成绩':count%4===0?'进入下一关 →':'下一题 →')+'</button>':''}`}
+<div aria-live="polite" class="itip ${won?'iyes':tries.length?'ino':''}">${won?(tries.length===1?'★ 首次答对！':'✓ 修正成功！')+islandTypes[type]+' · '+islandHints[type]:tries.length?'再试试。'+islandHints[type]+(tries.length>=2?' 提示：'+answer:''):stage===1&&!r.review?'词库　'+options.join(' / '):'答对前进一格，第一次答对得一颗星。'}</div>
+${won?'<button id="inext">'+(count===n?'查看成绩':!r.review&&count%4===0?'进入下一关 →':'下一题 →')+'</button>':''}`}
 </div></section>`;
 if(locked){root.querySelectorAll('input,button').forEach(b=>b.disabled=true);return}
 function checkWord(w){if(web&&(!owner||conflict||rev<0))return;if(!w.trim()||won||!root.contains(panel))return;const ok=w.trim().toLowerCase()===answer.toLowerCase();(r.tries[i]??=[]).push({word:w,ok});r.input='';commit();island(ok);$('ifill')?.querySelector('input').focus()}
@@ -263,7 +329,7 @@ const panel=root.querySelector('.ibo');
 panel.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>checkWord(b.dataset.guess));
 if($('ifill')){let f=$('ifill'),a=f.querySelector('input');a.oninput=()=>{r.input=a.value;commit()};f.onsubmit=e=>{e.preventDefault();checkWord(a.value)}}
 if($('inext'))$('inext').onclick=()=>{r.i++;commit();island()};
-function restart(review){(arcade().voyages??=[]).push(structuredClone(r));Object.assign(r,voyage(),{review,round:r.round+1,route:review?missed:Array.from({length:12},(_,j)=>j+(r.round%2?12:0))});commit();island()}
+function restart(review){(arcade().voyages??=[]).push(structuredClone(r));Object.assign(r,voyage(review?missed:null));commit();island()}
 if($('retry'))$('retry').onclick=()=>restart(true);
 if($('again'))$('again').onclick=()=>restart(false);
 }
