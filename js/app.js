@@ -55,7 +55,6 @@
     calSelected: limitDay,
     calMonth: limitDay.slice(0, 7),
     eventFilter: "all",
-    editingBanner: false,
 
     // Synced learning progress (stored in Supabase learning_progress.progress)
     guide: {},
@@ -715,86 +714,6 @@
       authTrigger.textContent = "登录账号";
       authTrigger.className = "btn btn-primary btn-sm";
       heroGreeting.textContent = "Justin 的英语探索工作台";
-    }
-
-    // Teacher pinned banner
-    const bannerEl = $("teacherBanner");
-    const pinned = runtime.feedback.find((f) => f.target_type === "banner" && f.target_id === "pinned");
-    if (pinned || isTeacher()) {
-      bannerEl.hidden = false;
-      if (state.editingBanner && isTeacher()) {
-        bannerEl.innerHTML = `
-          <form id="bannerEditForm" style="width:100%" class="stack-sm">
-            <div class="row-between">
-              <strong style="font-size:14px">编辑 Janice 置顶老师寄语（Justin 首页实时可见）</strong>
-              <button type="button" class="btn btn-secondary btn-sm" id="cancelBannerEdit">取消</button>
-            </div>
-            <textarea id="bannerInput" rows="2" placeholder="写下本周鼓励、重点提醒或作业安排…">${esc(pinned?.content || "")}</textarea>
-            <div class="row-between">
-              <input id="bannerRatingInput" type="text" value="${esc(pinned?.rating || "本周寄语")}" placeholder="标签，如：本周寄语" style="max-width:180px">
-              <button type="submit" class="btn btn-primary btn-sm">实时发布给 Justin</button>
-            </div>
-          </form>
-        `;
-        $("cancelBannerEdit").onclick = () => {
-          state.editingBanner = false;
-          renderChrome();
-        };
-        $("bannerEditForm").onsubmit = async (e) => {
-          e.preventDefault();
-          const content = $("bannerInput").value.trim();
-          if (!content) return;
-          try {
-            await Cloud.upsertTeacherFeedback({
-              id: pinned?.id,
-              targetType: "banner",
-              targetId: "pinned",
-              authorId: runtime.user.id,
-              authorName: runtime.profile.display_name || "Janice",
-              content,
-              rating: $("bannerRatingInput").value.trim() || "本周寄语"
-            });
-            state.editingBanner = false;
-            toast("老师寄语已实时同步！", "success");
-            await refreshAuxiliaryTables();
-          } catch (err) {
-            toast(err.message || "保存失败", "warn");
-          }
-        };
-      } else if (pinned) {
-        bannerEl.innerHTML = `
-          <div class="teacher-banner-left">
-            <span class="teacher-avatar" aria-hidden="true">J</span>
-            <div>
-              <div class="teacher-banner-meta">
-                <strong>${esc(pinned.author_name || "Janice")} 老师</strong>
-                ${pinned.rating ? `<span class="tag tag-amber">${esc(pinned.rating)}</span>` : ""}
-              </div>
-              <p class="teacher-banner-text">${esc(pinned.content)}</p>
-            </div>
-          </div>
-          ${isTeacher() ? `<button type="button" class="btn btn-secondary btn-sm" id="editBannerBtn">编辑寄语</button>` : ""}
-        `;
-        if ($("editBannerBtn")) {
-          $("editBannerBtn").onclick = () => {
-            state.editingBanner = true;
-            renderChrome();
-          };
-        }
-      } else {
-        bannerEl.innerHTML = `
-          <div class="row-between" style="width:100%">
-            <span class="section-desc" style="margin:0">还没有发布本周老师寄语。</span>
-            <button type="button" class="btn btn-amber btn-sm" id="editBannerBtn">发布老师寄语</button>
-          </div>
-        `;
-        $("editBannerBtn").onclick = () => {
-          state.editingBanner = true;
-          renderChrome();
-        };
-      }
-    } else {
-      bannerEl.hidden = true;
     }
 
     // Pulse KPI Grid
@@ -2554,7 +2473,7 @@
         <div>
           <p class="eyebrow">JANICE TEACHER DESK</p>
           <h2>Janice 教师督学与实时批改台</h2>
-          <p class="section-desc">实时监听 Justin 的每一次答题、造句与词汇更新，支持直接发布寄语、批改写作和补充学习手记。</p>
+          <p class="section-desc">实时监听 Justin 的每一次答题、造句与词汇更新，支持直接批改写作和补充学习手记。</p>
         </div>
         <div class="row" style="gap:8px">
           <button type="button" class="btn btn-secondary btn-sm" id="teacherRefreshBtn">刷新动态</button>
