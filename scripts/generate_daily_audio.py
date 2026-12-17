@@ -15,6 +15,16 @@ import re
 import shutil
 import subprocess
 import tempfile
+
+# Ensure macOS Python.org installs (e.g. Python 3.14) always have valid TLS root CAs for aiohttp/edge-tts
+if not os.environ.get("SSL_CERT_FILE"):
+    try:
+        import certifi
+        os.environ["SSL_CERT_FILE"] = certifi.where()
+    except Exception:
+        if os.path.exists("/etc/ssl/cert.pem"):
+            os.environ["SSL_CERT_FILE"] = "/etc/ssl/cert.pem"
+
 import edge_tts
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
