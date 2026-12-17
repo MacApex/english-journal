@@ -48,7 +48,7 @@ prompt = (
     "2. **生成今日定制学习包（适合青少年 A1-A2 英语水平，贴合游戏/日常/商业兴趣，中文讲解简洁友好）**：\n"
     f"   - 若 Justin 在 `draft` 或近期 `lesson_complete` 中写了尚未收录到 `journal_entries` 的完整英文句子，将其整理为 JSON 写入 `{repo_dir}/daily-updates/.new_entries.json` 并执行：`\"{py_bin}\" \"{repo_dir}/scripts/supabase_bridge.py\" add-entry \"{repo_dir}/daily-updates/.new_entries.json\"`。\n"
     f"   - 挑选 3 个紧扣近期主题或薄弱语法的新核心英文词/短语，写入 `{repo_dir}/daily-updates/.new_vocab.json` 并执行：`\"{py_bin}\" \"{repo_dir}/scripts/supabase_bridge.py\" add-vocab \"{repo_dir}/daily-updates/.new_vocab.json\"`。\n"
-    f"   - 更新 `{repo_dir}/js/daily-feed.js`（保持 `window.DAILY_FEED = {{ updatedDate, summary, extraRules, extraLessons, dailyQuiz }}` 格式）：包含 1 个全新 3 步微课（13 元组格式）与 4 道定制填空自测题。\n\n"
+    f"   - 更新 `{repo_dir}/js/daily-feed.js`（保持 `window.DAILY_FEED = {{ updatedDate, summary, extraRules, activeLessons, dailyQuiz }}` 格式）：**严格控制 `activeLessons` 固定为 5 个精选专项**（3 个结合 Justin 近期错题/未完成项的「复习 · …」微课 + 2 个循序渐进的「新语法 · …」A1-A2 简单实用微课，每个保持 13 元组格式），并更新 4 道定制填空自测题 `dailyQuiz`。\n\n"
     "3. **生成增量神经网络真人语音并更新缓存版本号**：\n"
     f"   - 将新增词汇与新增修正句写入 `{repo_dir}/daily-updates/.tts_extra.json`（格式 `{{\"words\":[...],\"sentences\":[...]}}`），运行：\n"
     f"     `\"{py_bin}\" \"{repo_dir}/scripts/generate_daily_audio.py\" --extra-json \"{repo_dir}/daily-updates/.tts_extra.json\"`\n"

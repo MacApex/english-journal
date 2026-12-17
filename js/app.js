@@ -8,13 +8,15 @@
   const Cloud = window.JournalCloud;
   const AUDIO_MAP = window.AUDIO_MANIFEST || {};
 
-  // Merge automated daily feed (extra rules, freshly tailored micro-lessons & quiz)
+  // Merge automated daily feed (extra rules, curated 5-lesson playlist & daily quiz)
   if (FEED.extraRules && typeof FEED.extraRules === "object") {
     Object.assign(D.grammarTracker.rules, FEED.extraRules);
   }
-  if (Array.isArray(FEED.extraLessons) && FEED.extraLessons.length) {
+  if (Array.isArray(FEED.activeLessons) && FEED.activeLessons.length) {
+    D.lessons = FEED.activeLessons.slice(0, 5);
+  } else if (Array.isArray(FEED.extraLessons) && FEED.extraLessons.length) {
     const existingTags = new Set(FEED.extraLessons.map((l) => l[0]));
-    D.lessons = [...FEED.extraLessons, ...D.lessons.filter((l) => !existingTags.has(l[0]))];
+    D.lessons = [...FEED.extraLessons, ...D.lessons.filter((l) => !existingTags.has(l[0]))].slice(0, 5);
   }
   if (Array.isArray(FEED.dailyQuiz) && FEED.dailyQuiz.length) {
     D.quiz = FEED.dailyQuiz;
@@ -552,9 +554,10 @@
   }
 
   function getActiveLessonIndex() {
-    if (typeof state.chosenLesson === "number") return state.chosenLesson;
-    if (typeof todayBank().selected === "number") return todayBank().selected;
-    return getScheduledLessonIndex();
+    const maxIdx = Math.max(0, D.lessons.length - 1);
+    if (typeof state.chosenLesson === "number" && state.chosenLesson <= maxIdx) return state.chosenLesson;
+    if (typeof todayBank().selected === "number" && todayBank().selected <= maxIdx) return todayBank().selected;
+    return Math.min(maxIdx, getScheduledLessonIndex());
   }
 
   function dayActivityCount(d) {
@@ -1164,8 +1167,8 @@
 
           <div class="card card-compact stack-sm">
             <div class="row-between">
-              <strong style="font-size:15px">全部 8 个专项</strong>
-              <span class="section-desc" style="margin:0;font-family:var(--font-mono)">${D.lessons.filter(([k]) => bank[k]?.finished).length}/8</span>
+              <strong style="font-size:15px">今日精选 ${D.lessons.length} 个专项</strong>
+              <span class="section-desc" style="margin:0;font-family:var(--font-mono)">${D.lessons.filter(([k]) => bank[k]?.finished).length}/${D.lessons.length}</span>
             </div>
             <div class="lesson-playlist">
               ${D.lessons

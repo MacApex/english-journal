@@ -92,5 +92,11 @@ window.AUDIO_MANIFEST = {
   "do you mind if i open the door?": "./audio/sentences/sd_do-you-mind-if-i-open-the-do_49b365.m4a",
   "i tried an exciting game last night.": "./audio/sentences/sd_i-tried-an-exciting-game-las_a80da4.m4a",
   "is this your notebook?": "./audio/sentences/sd_is-this-your-notebook_e3483a.m4a",
-  "my brother is good at cooking noodles.": "./audio/sentences/sd_my-brother-is-good-at-cookin_fbd64e.m4a"
+  "my brother is good at cooking noodles.": "./audio/sentences/sd_my-brother-is-good-at-cookin_fbd64e.m4a",
+  "she can draw a boat very well.": "./audio/sentences/sd_she-can-draw-a-boat-very-wel_d6ef2c.m4a",
+  "i can speak english with my friends.": "./audio/sentences/sd_i-can-speak-english-with-my-_3781bb.m4a",
+  "there are two books on the desk.": "./audio/sentences/sd_there-are-two-books-on-the-d_344c8c.m4a",
+  "there is a cool park near my home.": "./audio/sentences/sd_there-is-a-cool-park-near-my_91a8d7.m4a",
+  "she can play badminton very well.": "./audio/sentences/sd_she-can-play-badminton-very-_f1d48a.m4a",
+  "there are three apples in the bag.": "./audio/sentences/sd_there-are-three-apples-in-th_802b60.m4a"
 };

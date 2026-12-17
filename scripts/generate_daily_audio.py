@@ -90,7 +90,8 @@ const ctx = {{ window: {{}} }};
 vm.runInNewContext(fs.readFileSync({json.dumps(os.path.join(PROJECT_DIR, 'js/daily-feed.js'))}, 'utf8'), ctx);
 const F = ctx.window.DAILY_FEED || {{}};
 const sentences = [];
-for (const l of (F.extraLessons || [])) {{
+const allLessons = [...(F.activeLessons || []), ...(F.extraLessons || [])];
+for (const l of allLessons) {{
   const pickAns = l[4][l[5]] === '不填' ? '' : l[4][l[5]];
   sentences.push(l[3].replace('___', pickAns).replace(/\\s+/g, ' ').trim());
   sentences.push(l[7].replace('___', l[8]).replace(/\\s*\\([^)]*\\)/g, '').replace(/（[^）]*）/g, '').replace(/\\s+/g, ' ').trim());
