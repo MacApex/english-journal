@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,noarchive">
-  <meta name="theme-color" content="#F7F6F2">
-  <title>Justin · 英语探索手记</title>
-  <meta name="description" content="Justin 专属英语探索手记：今日微课练习、代词岛航行、双语句子对照、语法诊断地图、词汇与自由写作、Janice 教师实时批改与同步。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F5C48'/%3E%3Cpath d='M9 8h4v14h5v3H6v-3h3V8z' fill='%23FFFFFF'/%3E%3Cpath d='M15 9h11v4h-3v4h3v4H15V9z' fill='%23E38538'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFF9EC">
+  <title>Justin · 英语冒险手记</title>
+  <meta name="description" content="Justin 专属卡通游戏化英语冒险手记：今日微课关卡、代词岛航行记、神经网络真人发音、语法诊断地图、词汇背包与 Janice 教师实时督学。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2316A368' stroke='%231F3A36' stroke-width='2.5'/%3E%3Cpath d='M10 9h4v15h5.5v3.5H6.5V24H10V9z' fill='%23FFFFFF'/%3E%3Cpath d='M16.5 10h12v4.2h-3.5v3.6h3.5V22h-12V10z' fill='%23FBBF24'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Geist+Mono:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -19,23 +19,27 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand-group">
-        <a href="#top" class="brand" id="brandHome" aria-label="Justin 英语探索手记首页">
+        <a href="#top" class="brand" id="brandHome" aria-label="Justin 英语冒险手记首页">
           <span class="brand-mark" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="8" fill="#0F5C48"/>
-              <path d="M9 7.5h3.5V22H18v3H6v-3h3V7.5z" fill="#FFFFFF"/>
-              <path d="M15 8.5h11v3.8h-3.2v3.4H26v3.8H15v-11z" fill="#E38538"/>
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+              <rect x="1.5" y="1.5" width="33" height="33" rx="10" fill="#16A368" stroke="#1F3A36" stroke-width="2.5"/>
+              <path d="M10 9h4v15h5.5v3.5H6.5V24H10V9z" fill="#FFFFFF"/>
+              <path d="M16.5 10h12v4.2h-3.5v3.6h3.5V22h-12V10z" fill="#FBBF24"/>
             </svg>
           </span>
           <span class="brand-text">
-            <strong>英语探索手记</strong>
-            <span class="brand-sub">JUSTIN STUDIO</span>
+            <strong>英语冒险手记</strong>
+            <span class="brand-sub">JUSTIN QUEST</span>
           </span>
         </a>
         <span id="roleBadge" class="role-badge role-guest" aria-live="polite">云端预览</span>
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="sfxToggleBtn" class="icon-pill" title="开关游戏互动音效" aria-pressed="true">
+          <span id="sfxIcon" aria-hidden="true">🔊</span>
+          <span class="sfx-label">音效</span>
+        </button>
         <button type="button" id="syncPill" class="sync-pill" title="点击立即核对或同步云端数据" aria-live="polite">
           <span class="sync-dot" aria-hidden="true"></span>
           <span id="syncText">连接云端…</span>
@@ -61,19 +65,58 @@
   </div>
 
   <main id="main-content" class="shell">
-    <!-- Compact Learning Pulse Strip -->
-    <section class="pulse-strip" aria-label="学习概览">
-      <div class="pulse-head">
-        <div>
-          <p class="eyebrow" id="todayDateLabel">LEARNING PULSE</p>
-          <h1 class="page-title" id="heroGreeting">Justin 的英语成长工作台</h1>
+    <!-- Cartoon Adventure Hero & XP Progress Strip -->
+    <section class="quest-hero" aria-label="冒险状态与等级">
+      <div class="quest-hero-main">
+        <div class="mascot-wrap" id="mascotWrap" aria-hidden="true">
+          <!-- Custom Cute Explorer Fox Captain SVG -->
+          <svg class="mascot-svg" width="84" height="84" viewBox="0 0 96 96" fill="none">
+            <circle cx="48" cy="52" r="38" fill="#FEF0C7" stroke="#1F3A36" stroke-width="3"/>
+            <!-- Ears -->
+            <path d="M22 42L18 14L40 28Z" fill="#F58231" stroke="#1F3A36" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M23 35L22 21L34 29Z" fill="#FFE0B5"/>
+            <path d="M74 42L78 14L56 28Z" fill="#F58231" stroke="#1F3A36" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M73 35L74 21L62 29Z" fill="#FFE0B5"/>
+            <!-- Face -->
+            <ellipse cx="48" cy="50" rx="28" ry="23" fill="#F58231" stroke="#1F3A36" stroke-width="3"/>
+            <path d="M21 51C25 46 35 48 48 58C61 48 71 46 75 51C73 65 62 73 48 73C34 73 23 65 21 51Z" fill="#FFFDF7"/>
+            <!-- Eyes & Blush -->
+            <circle cx="37" cy="46" r="4" fill="#1F3A36"/>
+            <circle cx="35.6" cy="44.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="59" cy="46" r="4" fill="#1F3A36"/>
+            <circle cx="57.6" cy="44.5" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="29" cy="54" rx="4.5" ry="2.5" fill="#F9A8A8" opacity="0.8"/>
+            <ellipse cx="67" cy="54" rx="4.5" ry="2.5" fill="#F9A8A8" opacity="0.8"/>
+            <!-- Nose & Smile -->
+            <ellipse cx="48" cy="54" rx="3.8" ry="2.8" fill="#1F3A36"/>
+            <path d="M43 60C45.5 63 50.5 63 53 60" stroke="#1F3A36" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Explorer Scarf -->
+            <path d="M27 69C35 74 61 74 69 69L66 79C56 83 40 83 30 79Z" fill="#16A368" stroke="#1F3A36" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="48" cy="76" r="5" fill="#FBBF24" stroke="#1F3A36" stroke-width="2.2"/>
+          </svg>
         </div>
+
+        <div class="quest-hero-info">
+          <div class="row" style="gap:8px;margin-bottom:4px">
+            <span class="eyebrow-pill" id="todayDateLabel">ADVENTURE LOG</span>
+            <span class="level-badge" id="levelBadge">Lv.1 见习探险家</span>
+          </div>
+          <h1 class="page-title" id="heroGreeting">Justin 的英语冒险营地</h1>
+          <div class="xp-bar-wrap">
+            <div class="xp-track">
+              <div class="xp-fill" id="xpFill" style="width: 30%"></div>
+            </div>
+            <span class="xp-label" id="xpLabel">0 XP</span>
+          </div>
+        </div>
+
         <div class="pulse-meta" id="pulseMeta"></div>
       </div>
+
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
 
-    <!-- Primary Tab Navigation -->
+    <!-- Primary Adventure Tab Rail -->
     <nav id="primaryNav" class="tab-rail" aria-label="学习功能导航"></nav>
 
     <!-- Main Dynamic Workspace -->
@@ -82,8 +125,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>Justin 英语探索手记 · 实时云端同步至 Supabase（english-journal）</p>
-      <p class="footer-note">所有练习修改与回答均自动保存 · 筛选偏好仅保留在本机</p>
+      <p>Justin 英语冒险手记 · 神经网络真人发音 + Supabase 实时云端同步</p>
+      <p class="footer-note">每一次答题与探索都会自动存档 · 筛选偏好仅保留在本机</p>
     </div>
   </footer>
 
@@ -92,17 +135,16 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <p class="eyebrow">ACCOUNT &amp; SYNC</p>
+          <p class="eyebrow">ADVENTURE PASS</p>
           <h2 id="authDialogTitle">登录学习或教师账号</h2>
         </div>
         <button type="button" class="icon-btn" data-close-dialog="authDialog" aria-label="关闭窗口">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <!-- Logged-out Login Form -->
       <form id="loginForm" class="modal-body" novalidate>
-        <p class="modal-desc">使用 Justin 学生账号登录后，所有练习、造句和答题都会实时同步到云端；使用 Janice 教师账号可解锁专属教师工作台与实时批改。</p>
+        <p class="modal-desc">使用 Justin 学生账号登录后，所有闯关答题、造句与词汇都会实时同步并累积经验值；使用 Janice 教师账号可解锁专属教师指挥台。</p>
         <div class="field">
           <label for="loginEmail">账号邮箱</label>
           <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="例如 justin@english-journal.app" required>
@@ -117,23 +159,22 @@
         <p id="loginError" class="form-error" role="alert" hidden></p>
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" data-close-dialog="authDialog">稍后再说</button>
-          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">登录并开启实时同步</button>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">登录并开始冒险</button>
         </div>
       </form>
 
-      <!-- Logged-in Account View -->
       <div id="accountPanel" class="modal-body" hidden>
         <div class="account-summary" id="accountSummary"></div>
         <div class="account-sync-info">
           <div>
-            <span class="label-sm">同步状态</span>
+            <span class="label-sm">云端同步状态</span>
             <strong id="modalSyncDetail">已连接 Supabase Realtime</strong>
           </div>
           <button type="button" id="modalSyncBtn" class="btn btn-secondary btn-sm">立即同步</button>
         </div>
         <div class="modal-foot">
           <button type="button" id="logoutBtn" class="btn btn-danger-outline">退出当前账号</button>
-          <button type="button" class="btn btn-primary" data-close-dialog="authDialog">返回学习</button>
+          <button type="button" class="btn btn-primary" data-close-dialog="authDialog">继续冒险</button>
         </div>
       </div>
     </div>
@@ -144,11 +185,11 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <p class="eyebrow">NEW JOURNAL ENTRY</p>
-          <h2 id="entryDialogTitle">新增英语学习手记</h2>
+          <p class="eyebrow">NEW QUEST LOG</p>
+          <h2 id="entryDialogTitle">记录新的冒险句子</h2>
         </div>
         <button type="button" class="icon-btn" data-close-dialog="entryDialog" aria-label="关闭窗口">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form id="entryForm" class="modal-body">
@@ -193,11 +234,13 @@
     </div>
   </dialog>
 
-  <!-- Toast Container -->
+  <!-- Celebration Star FX Layer & Toast Stack -->
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/data.js"></script>
+  <script src="./js/audio-manifest.js"></script>
   <script src="./js/supabase-sync.js"></script>
   <script src="./js/app.js"></script>
 </body>

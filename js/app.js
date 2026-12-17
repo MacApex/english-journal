@@ -5,6 +5,7 @@
   const D = window.JOURNAL_DATA;
   const ISLAND = window.ISLAND_BANK;
   const Cloud = window.JournalCloud;
+  const AUDIO_MAP = window.AUDIO_MANIFEST || {};
 
   const STORAGE_KEY = "justin-english-journal-v2";
   const QUEUE_KEY = STORAGE_KEY + ":pending";
@@ -55,6 +56,7 @@
     calSelected: limitDay,
     calMonth: limitDay.slice(0, 7),
     eventFilter: "all",
+    sfxEnabled: true,
 
     // Synced learning progress (stored in Supabase learning_progress.progress)
     guide: {},
@@ -98,6 +100,7 @@
           fixFilter: saved.fixFilter || "all",
           vocabFilter: saved.vocabFilter || "all",
           openFolds: saved.openFolds || {},
+          sfxEnabled: saved.sfxEnabled !== false,
           guide: saved.guide || {},
           draft: saved.draft || "",
           answers: saved.answers || {},
@@ -124,6 +127,7 @@
         fixFilter: state.fixFilter,
         vocabFilter: state.vocabFilter,
         openFolds: state.openFolds,
+        sfxEnabled: state.sfxEnabled,
         guide: state.guide,
         draft: state.draft,
         answers: state.answers,
@@ -173,19 +177,76 @@
     if (detail) detail.textContent = text;
   }
 
-  // English Speech Synthesis helper
-  function speakEnglish(text, btn) {
+  // =========================================================================
+  // Neural TTS Audio Engine (edge-tts M4A + Web Speech Fallback) & Game SFX
+  // =========================================================================
+  let currentAudio = null;
+  let audioCtx = null;
+
+  function normAudioKey(text) {
+    return String(text || "")
+      .replace(/\s*\([^)]*\)/g, "")
+      .replace(/（[^）]*）/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function clearSpeakingButtons() {
+    document.querySelectorAll(".audio-btn.speaking").forEach((b) => b.classList.remove("speaking"));
+  }
+
+  function speakEnglish(text, btn, rate = 1.0) {
+    const raw = String(text || "").trim();
+    if (!raw) return;
+
+    // Stop any previous audio or speech
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    clearSpeakingButtons();
+
+    const key = normAudioKey(raw);
+    const clipUrl = AUDIO_MAP[key] || AUDIO_MAP[raw.trim().toLowerCase()];
+
+    if (clipUrl) {
+      const audio = new Audio(clipUrl);
+      audio.playbackRate = rate;
+      currentAudio = audio;
+      if (btn) btn.classList.add("speaking");
+      audio.onended = () => {
+        if (btn) btn.classList.remove("speaking");
+        if (currentAudio === audio) currentAudio = null;
+      };
+      audio.onerror = () => {
+        if (btn) btn.classList.remove("speaking");
+        if (currentAudio === audio) currentAudio = null;
+        speakWebSpeechFallback(raw, btn, rate);
+      };
+      audio.play().catch(() => {
+        if (btn) btn.classList.remove("speaking");
+        speakWebSpeechFallback(raw, btn, rate);
+      });
+      return;
+    }
+
+    speakWebSpeechFallback(raw, btn, rate);
+  }
+
+  function speakWebSpeechFallback(text, btn, rate = 1.0) {
     if (!("speechSynthesis" in window)) {
       toast("当前浏览器不支持语音朗读。", "warn");
       return;
     }
     const clean = String(text || "").replace(/_+/g, " blank ").replace(/\s+/g, " ").trim();
     if (!clean) return;
-    window.speechSynthesis.cancel();
-    document.querySelectorAll(".audio-btn.speaking").forEach((b) => b.classList.remove("speaking"));
     const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = "en-US";
-    utter.rate = 0.92;
+    utter.rate = Math.max(0.6, Math.min(1.2, 0.92 * rate));
     const voices = window.speechSynthesis.getVoices();
     const preferred =
       voices.find((v) => /en-US/i.test(v.lang) && /Samantha|Alex|Google US|Natural/i.test(v.name)) ||
@@ -196,6 +257,115 @@
     utter.onend = () => btn && btn.classList.remove("speaking");
     utter.onerror = () => btn && btn.classList.remove("speaking");
     window.speechSynthesis.speak(utter);
+  }
+
+  function playSfx(kind) {
+    if (!state.sfxEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const tone = (freq, start, dur, type = "triangle", vol = 0.09) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      };
+      if (kind === "correct") {
+        tone(523.25, 0, 0.14);
+        tone(659.25, 0.08, 0.18);
+        tone(783.99, 0.16, 0.24);
+      } else if (kind === "wrong") {
+        tone(310, 0, 0.12, "sine", 0.07);
+        tone(250, 0.1, 0.16, "sine", 0.06);
+      } else if (kind === "levelup") {
+        tone(523.25, 0, 0.12);
+        tone(659.25, 0.09, 0.12);
+        tone(783.99, 0.18, 0.14);
+        tone(1046.5, 0.28, 0.34);
+      } else if (kind === "pop") {
+        tone(620, 0, 0.08, "sine", 0.06);
+      }
+    } catch {
+      // Non-critical SFX
+    }
+  }
+
+  function cheerMascot() {
+    const wrap = $("mascotWrap");
+    if (!wrap) return;
+    wrap.classList.remove("cheer");
+    void wrap.offsetWidth;
+    wrap.classList.add("cheer");
+    setTimeout(() => wrap.classList.remove("cheer"), 600);
+  }
+
+  function burstStars(originEl) {
+    const layer = $("fxLayer");
+    if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = originEl?.getBoundingClientRect?.() || { left: window.innerWidth / 2, top: window.innerHeight / 3, width: 0, height: 0 };
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ["#F59E0B", "#16A368", "#0EA5B7", "#F05A46", "#FBBF24"];
+    const glyphs = ["★", "✦", "★", "●", "✦"];
+    for (let i = 0; i < 9; i++) {
+      const el = document.createElement("span");
+      el.className = "fx-star";
+      el.textContent = glyphs[i % glyphs.length];
+      const angle = (Math.PI * 2 * i) / 9 + (Math.random() - 0.5) * 0.4;
+      const dist = 48 + Math.random() * 58;
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      el.style.color = colors[i % colors.length];
+      el.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
+      el.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist - 22)}px`);
+      el.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 260)}deg`);
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+  }
+
+  function computePlayerXP() {
+    const entryXp = runtime.entries.length * 20;
+    const vocabXp = state.learnedWords.length * 15;
+    let lessonSteps = 0;
+    for (const [d, dayMap] of Object.entries(state.guide || {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !dayMap) continue;
+      for (const [k] of D.lessons) {
+        lessonSteps += lessonScore(dayMap[k]);
+      }
+    }
+    const allRuns = [...(arcade().voyages || []), arcade().island].filter(Boolean);
+    let islandStars = 0;
+    for (const r of allRuns) {
+      islandStars += (r.tries || []).filter((t) => t?.[0]?.ok).length;
+    }
+    const quizOk = D.quiz.filter(([, exp], i) => state.checked[i] && (state.answers[i] || "").trim().toLowerCase() === exp.toLowerCase()).length;
+    const totalXp = entryXp + vocabXp + lessonSteps * 25 + islandStars * 10 + quizOk * 20;
+    const level = Math.floor(totalXp / 200) + 1;
+    const inLevel = totalXp % 200;
+    const titles = ["见习探险家", "词汇小水手", "句型航海家", "语法探险队长", "代词岛船长", "英语岛屿大师", "传奇英语领航员"];
+    return {
+      totalXp,
+      level,
+      inLevel,
+      nextLevelXp: 200,
+      pct: Math.min(100, Math.round((inLevel / 200) * 100)),
+      title: titles[Math.min(titles.length - 1, level - 1)]
+    };
+  }
+
+  function audioWavesMarkup() {
+    return `<span class="audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>`;
   }
 
   // Word-level inline diff renderer for Original vs Corrected sentences
@@ -694,26 +864,40 @@
 
     const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
     const dObj = new Date(Date.now() + 8 * 3600 * 1000);
-    todayDateLabel.textContent = `${nowDay} · ${weekdays[dObj.getUTCDay()]} · SUPABASE REALTIME`;
+    todayDateLabel.textContent = `${nowDay} · ${weekdays[dObj.getUTCDay()]}`;
+
+    // Update SFX toggle button state
+    const sfxBtn = $("sfxToggleBtn");
+    const sfxIcon = $("sfxIcon");
+    if (sfxBtn && sfxIcon) {
+      sfxBtn.setAttribute("aria-pressed", String(state.sfxEnabled));
+      sfxIcon.textContent = state.sfxEnabled ? "🔊" : "🔇";
+    }
+
+    // Update Real Level & XP bar
+    const xp = computePlayerXP();
+    if ($("levelBadge")) $("levelBadge").textContent = `Lv.${xp.level} ${xp.title}`;
+    if ($("xpFill")) $("xpFill").style.width = `${Math.max(8, xp.pct)}%`;
+    if ($("xpLabel")) $("xpLabel").textContent = `${xp.totalXp} XP · 距升级还差 ${xp.nextLevelXp - xp.inLevel}`;
 
     if (isTeacher()) {
       roleBadge.className = "role-badge role-teacher";
-      roleBadge.textContent = "Janice · 教师端";
+      roleBadge.textContent = "🎓 Janice · 教师端";
       authTrigger.textContent = "Janice 账号";
       authTrigger.className = "btn btn-amber btn-sm";
-      heroGreeting.textContent = "Janice 教师督学视图 · Justin 英语成长档案";
+      heroGreeting.textContent = "Janice 教师指挥台 · Justin 成长进度";
     } else if (isStudent()) {
       roleBadge.className = "role-badge role-student";
-      roleBadge.textContent = "Justin · 学习中";
+      roleBadge.textContent = "🧭 Justin · 冒险中";
       authTrigger.textContent = "Justin 账号";
       authTrigger.className = "btn btn-soft btn-sm";
-      heroGreeting.textContent = "Justin 的英语探索工作台";
+      heroGreeting.textContent = "Justin 的英语冒险营地";
     } else {
       roleBadge.className = "role-badge role-guest";
-      roleBadge.textContent = "只读预览";
+      roleBadge.textContent = "👀 只读预览";
       authTrigger.textContent = "登录账号";
       authTrigger.className = "btn btn-primary btn-sm";
-      heroGreeting.textContent = "Justin 的英语探索工作台";
+      heroGreeting.textContent = "Justin 的英语冒险营地";
     }
 
     // Pulse KPI Grid
@@ -728,32 +912,32 @@
     const islandTotal = islandRun?.route?.length || 12;
 
     $("pulseMeta").innerHTML = `
-      ${isLoggedIn() ? `<button type="button" class="btn btn-secondary btn-sm" id="quickAddEntryBtn">${ICONS.plus} 新增手记</button>` : ""}
-      <button type="button" class="btn btn-secondary btn-sm" id="quickCalBtn">${ICONS.calendar} 日历与周报</button>
+      ${isLoggedIn() ? `<button type="button" class="btn btn-primary btn-sm" id="quickAddEntryBtn">${ICONS.plus} 记录新句子</button>` : ""}
+      <button type="button" class="btn btn-secondary btn-sm" id="quickCalBtn">📅 航海日历</button>
     `;
     if ($("quickAddEntryBtn")) $("quickAddEntryBtn").onclick = openEntryModal;
     $("quickCalBtn").onclick = () => switchTab("calendar");
 
     $("kpiGrid").innerHTML = `
-      <button type="button" class="kpi-card clickable" data-jump="lesson">
-        <span class="kpi-top"><span>今日专项自练</span>${ICONS.spark}</span>
-        <span class="kpi-value">${finishedLessons} / ${D.lessons.length}</span>
-        <span class="kpi-sub">每个约 5 分钟，实时存档</span>
+      <button type="button" class="kpi-card theme-green clickable" data-jump="lesson">
+        <span class="kpi-top"><span>🎯 今日闯关</span><span>+25 XP/步</span></span>
+        <span class="kpi-value">${finishedLessons} / ${D.lessons.length} 关</span>
+        <span class="kpi-sub">3 步微课 · 实时存档</span>
       </button>
-      <button type="button" class="kpi-card clickable" data-jump="island">
-        <span class="kpi-top"><span>代词岛当前航程</span>${ICONS.compass}</span>
+      <button type="button" class="kpi-card theme-sea clickable" data-jump="island">
+        <span class="kpi-top"><span>⛵ 代词岛航行</span><span>+10 XP/★</span></span>
         <span class="kpi-value">★ ${islandStars} / ${islandTotal}</span>
-        <span class="kpi-sub">累计已完成 ${(arcade().voyages || []).length} 轮航行</span>
+        <span class="kpi-sub">已通关 ${(arcade().voyages || []).length} 轮航程</span>
       </button>
-      <button type="button" class="kpi-card clickable" data-jump="journal">
-        <span class="kpi-top"><span>累计英文手记</span>${ICONS.book}</span>
-        <span class="kpi-value">${runtime.entries.length} 条</span>
-        <span class="kpi-sub">已坚持练习 ${allDays.length} 天</span>
+      <button type="button" class="kpi-card theme-amber clickable" data-jump="journal">
+        <span class="kpi-top"><span>📖 冒险手记</span><span>🔥 ${allDays.length}天</span></span>
+        <span class="kpi-value">${runtime.entries.length} 条句子</span>
+        <span class="kpi-sub">真人发音 + 改错高亮</span>
       </button>
-      <button type="button" class="kpi-card clickable" data-jump="practice">
-        <span class="kpi-top"><span>核心词汇掌握</span>${ICONS.check}</span>
+      <button type="button" class="kpi-card theme-coral clickable" data-jump="practice">
+        <span class="kpi-top"><span>🎒 词汇背包</span><span>${Math.round((learnedCount / Math.max(1, vocabList.length)) * 100)}%</span></span>
         <span class="kpi-value">${learnedCount} / ${vocabList.length}</span>
-        <span class="kpi-sub">完成度 ${Math.round((learnedCount / Math.max(1, vocabList.length)) * 100)}%</span>
+        <span class="kpi-sub">支持高清正常/慢速跟读</span>
       </button>
     `;
     $("kpiGrid").querySelectorAll("[data-jump]").forEach((btn) => {
@@ -764,22 +948,21 @@
     const g = computeGrammarSnapshot();
     const dueCount = Object.values(g.archive).filter((a) => a.status === "待复盘").length;
     const navItems = [
-      { id: "lesson", label: "今日练习", icon: ICONS.spark, count: `${finishedLessons}/${D.lessons.length}` },
-      { id: "island", label: "代词岛", icon: ICONS.compass, count: islandRun ? `${islandRun.i}/${islandTotal}` : "600题" },
-      { id: "journal", label: "学习手记", icon: ICONS.book, count: String(runtime.entries.length) },
-      { id: "grammar", label: "语法地图", icon: ICONS.map, count: dueCount ? `${dueCount}待复盘` : String(Object.keys(g.counts).length) },
-      { id: "practice", label: "词汇与写作", icon: ICONS.pen, count: `${learnedCount}/${vocabList.length}` },
-      { id: "calendar", label: "日历与周报", icon: ICONS.calendar, count: `${allDays.length}天` }
+      { id: "lesson", label: "🎯 今日关卡", count: `${finishedLessons}/${D.lessons.length}` },
+      { id: "island", label: "⛵ 代词岛", count: islandRun ? `${islandRun.i}/${islandTotal}` : "600题" },
+      { id: "journal", label: "📖 冒险手记", count: String(runtime.entries.length) },
+      { id: "grammar", label: "🗺️ 语法地图", count: dueCount ? `${dueCount}待复盘` : String(Object.keys(g.counts).length) },
+      { id: "practice", label: "🎒 词汇与写作", count: `${learnedCount}/${vocabList.length}` },
+      { id: "calendar", label: "📅 航海日历", count: `${allDays.length}天` }
     ];
     if (isTeacher()) {
-      navItems.push({ id: "teacher", label: "教师工作台", icon: ICONS.teacher, count: "Janice", teacher: true });
+      navItems.push({ id: "teacher", label: "🎓 教师指挥台", count: "Janice", teacher: true });
     }
 
     $("primaryNav").innerHTML = navItems
       .map(
         (item) => `
         <button type="button" class="tab-btn ${item.teacher ? "tab-teacher" : ""}" data-tab="${item.id}" role="tab" aria-selected="${state.tab === item.id}">
-          ${item.icon}
           <span>${item.label}</span>
           <span class="tab-count">${esc(item.count)}</span>
         </button>
@@ -853,7 +1036,7 @@
     const renderPromptBox = (text, speakText) => `
       <div class="prompt-stage">
         <div class="english-display">${esc(text).replace("___", '<span class="blank-slot">___</span>')}</div>
-        <button type="button" class="audio-btn" data-speak="${esc(speakText || text)}">${ICONS.speaker} 朗读</button>
+        <button type="button" class="audio-btn" data-speak="${esc(speakText || text)}">${ICONS.speaker} <span>听读音</span> ${audioWavesMarkup()}</button>
       </div>
     `;
 
@@ -1043,6 +1226,13 @@
         log.step = 0;
         log.pick = pick;
         log.ok = pick === ans;
+        if (log.ok) {
+          playSfx("correct");
+          cheerMascot();
+          burstStars(btn);
+        } else {
+          playSfx("wrong");
+        }
         commitProgressChange({
           eventType: "lesson_choice",
           module: "daily_lesson",
@@ -1082,6 +1272,13 @@
         log.input = val;
         log.pass = val.toLowerCase() === solution.toLowerCase();
         log.missed = !log.pass;
+        if (log.pass) {
+          playSfx("correct");
+          cheerMascot();
+          burstStars(input);
+        } else {
+          playSfx("wrong");
+        }
         commitProgressChange({
           eventType: "lesson_gap",
           module: "daily_lesson",
@@ -1141,6 +1338,9 @@
           return;
         }
         log.finished = true;
+        playSfx("levelup");
+        cheerMascot();
+        burstStars($("finishLessonBtn"));
         commitProgressChange({
           eventType: "lesson_complete",
           module: "daily_lesson",
@@ -1148,7 +1348,7 @@
           payload: { lesson: name, sentence: log.text.trim() },
           isCorrect: true
         });
-        toast("太棒了！今日专项自查已实时同步。", "success");
+        toast("🎉 通关成功！+25 XP，已实时同步到云端。", "success");
         renderChrome();
         renderLessonTab();
       };
@@ -1358,6 +1558,13 @@
       r.tries[i].push({ word: clean, ok, date: nowDay });
       r.input = "";
       r.day = nowDay;
+      if (ok) {
+        playSfx(i + 1 >= n ? "levelup" : "correct");
+        cheerMascot();
+        burstStars(view.querySelector(".island-prompt"));
+      } else {
+        playSfx("wrong");
+      }
       commitProgressChange({
         eventType: "island_answer",
         module: "pronoun_island",
@@ -1444,7 +1651,10 @@
               )
               .join("")}
           </div>
-          <button type="button" class="audio-btn" data-speak="${esc(e.corrected || e.original)}">${ICONS.speaker} 朗读</button>
+          <div class="audio-group">
+            <button type="button" class="audio-btn" data-speak="${esc(e.corrected || e.original)}">${ICONS.speaker} <span>听读音</span> ${audioWavesMarkup()}</button>
+            <button type="button" class="audio-btn audio-slow" data-speak-slow="${esc(e.corrected || e.original)}">🐢 慢速 ${audioWavesMarkup()}</button>
+          </div>
         </div>
 
         <div class="entry-sentence-block">
@@ -1625,7 +1835,10 @@
 
   function bindCommonEntryActions(container) {
     container.querySelectorAll("[data-speak]").forEach((btn) => {
-      btn.onclick = () => speakEnglish(btn.dataset.speak, btn);
+      btn.onclick = () => speakEnglish(btn.dataset.speak, btn, 1.0);
+    });
+    container.querySelectorAll("[data-speak-slow]").forEach((btn) => {
+      btn.onclick = () => speakEnglish(btn.dataset.speakSlow, btn, 0.72);
     });
     container.querySelectorAll("[data-jump-rule]").forEach((btn) => {
       btn.onclick = () => {
@@ -1962,23 +2175,42 @@
           </div>
         </section>
 
-        <!-- Section C: Vocabulary Notebook -->
+        <!-- Section C: Vocabulary Backpack + Neural TTS Shadowing Player -->
         <section class="card stack-md">
           <div class="row-between">
             <div>
-              <h2 style="font-size:20px;line-height:28px">词汇手记</h2>
-              <p class="section-desc">已掌握 ${learnedCount} / ${vocabList.length} 个核心词汇与句型</p>
+              <p class="eyebrow">NEURAL TTS VOCAB BACKPACK</p>
+              <h2 style="font-size:21px;line-height:28px">🎒 词汇背包 · 真人语音跟读</h2>
+              <p class="section-desc">已收入背包 ${learnedCount} / ${vocabList.length} 个核心词汇（由 Edge Neural TTS 预制清晰人声）</p>
             </div>
             <div class="row" style="gap:8px">
               <div class="pill-filter-row">
                 <button type="button" class="filter-pill" data-vfilter="all" aria-pressed="${state.vocabFilter === "all"}">全部</button>
-                <button type="button" class="filter-pill" data-vfilter="todo" aria-pressed="${state.vocabFilter === "todo"}">待掌握</button>
-                <button type="button" class="filter-pill" data-vfilter="learned" aria-pressed="${state.vocabFilter === "learned"}">已掌握</button>
+                <button type="button" class="filter-pill" data-vfilter="todo" aria-pressed="${state.vocabFilter === "todo"}">待收集</button>
+                <button type="button" class="filter-pill" data-vfilter="learned" aria-pressed="${state.vocabFilter === "learned"}">已收入</button>
               </div>
             </div>
           </div>
 
           <div class="progress-track"><div class="progress-fill" style="width:${Math.round((learnedCount / Math.max(1, vocabList.length)) * 100)}%"></div></div>
+
+          ${
+            AUDIO_MAP.__vocab_shadowing__
+              ? `<div class="shadow-player">
+                  <div class="shadow-player-info">
+                    <span class="shadow-badge" aria-hidden="true">🎧</span>
+                    <div>
+                      <strong style="font-size:15px;display:block">全词库连播跟读训练（33 词 · 带 1.8s 跟读停顿）</strong>
+                      <span class="section-desc" style="margin:0;font-size:12.5px">由 tts-pipeline 合成，听完一词跟着大声读一遍</span>
+                    </div>
+                  </div>
+                  <div class="shadow-player-controls">
+                    <audio id="shadowAudioPlayer" controls preload="none" src="${esc(AUDIO_MAP.__vocab_shadowing__)}"></audio>
+                    <button type="button" class="btn btn-secondary btn-sm" id="shadowSpeedBtn" data-speed="1">1.0x 原速</button>
+                  </div>
+                </div>`
+              : ""
+          }
 
           <div class="row">
             <input id="vocabSearch" type="search" style="flex:1;min-width:180px" placeholder="搜索词汇或中文释义…" value="${esc(state.vocabQuery)}">
@@ -1998,6 +2230,17 @@
       </div>
     `;
 
+    if ($("shadowSpeedBtn") && $("shadowAudioPlayer")) {
+      $("shadowSpeedBtn").onclick = () => {
+        const btn = $("shadowSpeedBtn");
+        const audio = $("shadowAudioPlayer");
+        const next = btn.dataset.speed === "1" ? "0.78" : "1";
+        btn.dataset.speed = next;
+        audio.playbackRate = Number(next);
+        btn.textContent = next === "1" ? "1.0x 原速" : "0.78x 慢速";
+      };
+    }
+
     function renderVocabGridOnly() {
       const grid = $("vocabGrid");
       if (!grid) return;
@@ -2015,24 +2258,30 @@
               const learned = state.learnedWords.includes(v.word);
               return `
                 <div class="vocab-card ${learned ? "learned" : ""}">
-                  <div style="min-width:0">
-                    <div class="row" style="gap:6px">
-                      <span class="vocab-word">${esc(v.word)}</span>
-                      <button type="button" class="audio-btn" style="padding:2px 6px;min-height:24px" data-speak="${esc(v.word)}" aria-label="朗读 ${esc(v.word)}">${ICONS.speaker}</button>
-                    </div>
+                  <div class="stack-sm" style="gap:4px">
+                    <span class="vocab-word">${esc(v.word)}</span>
                     <div class="vocab-meaning">${esc(v.meaning || "核心表达")}</div>
                   </div>
-                  <button type="button" class="btn ${learned ? "btn-primary" : "btn-secondary"} btn-sm"
-                    data-toggle-word="${esc(v.word)}" aria-pressed="${learned}" ${locked ? "disabled" : ""}>
-                    ${learned ? "✓ 已学" : "标为已学"}
-                  </button>
+                  <div class="row-between" style="gap:6px">
+                    <div class="audio-group">
+                      <button type="button" class="audio-btn" data-speak="${esc(v.word)}" aria-label="正常速度朗读 ${esc(v.word)}">${ICONS.speaker} <span>发音</span> ${audioWavesMarkup()}</button>
+                      <button type="button" class="audio-btn audio-slow" data-speak-slow="${esc(v.word)}" aria-label="慢速朗读 ${esc(v.word)}">🐢 ${audioWavesMarkup()}</button>
+                    </div>
+                    <button type="button" class="btn ${learned ? "btn-primary" : "btn-secondary"} btn-sm"
+                      data-toggle-word="${esc(v.word)}" aria-pressed="${learned}" ${locked ? "disabled" : ""}>
+                      ${learned ? "✓ 已收入" : "+ 收入"}
+                    </button>
+                  </div>
                 </div>
               `;
             })
             .join("")
         : `<div class="empty-state" style="grid-column:1/-1;padding:24px"><strong>没有匹配的词汇</strong></div>`;
       grid.querySelectorAll("[data-speak]").forEach((btn) => {
-        btn.onclick = () => speakEnglish(btn.dataset.speak, btn);
+        btn.onclick = () => speakEnglish(btn.dataset.speak, btn, 1.0);
+      });
+      grid.querySelectorAll("[data-speak-slow]").forEach((btn) => {
+        btn.onclick = () => speakEnglish(btn.dataset.speakSlow, btn, 0.72);
       });
       grid.querySelectorAll("[data-toggle-word]").forEach((btn) => {
         btn.onclick = () => {
@@ -2042,6 +2291,11 @@
           state.learnedWords = exists
             ? state.learnedWords.filter((w) => w !== word)
             : [...state.learnedWords, word];
+          if (!exists) {
+            playSfx("pop");
+            cheerMascot();
+            burstStars(btn);
+          }
           commitProgressChange({
             eventType: "vocab_toggle",
             module: "vocabulary",
@@ -2148,6 +2402,13 @@
         state.answers[i] = val;
         state.checked[i] = true;
         const isRight = val.toLowerCase() === D.quiz[i][1].toLowerCase();
+        if (isRight) {
+          playSfx("correct");
+          cheerMascot();
+          burstStars(inp);
+        } else {
+          playSfx("wrong");
+        }
         commitProgressChange({
           eventType: "quiz_answer",
           module: "free_practice",
@@ -2686,6 +2947,12 @@
     $("brandHome").onclick = (e) => {
       e.preventDefault();
       switchTab("lesson");
+    };
+    $("sfxToggleBtn").onclick = () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      saveLocalCache();
+      renderChrome();
+      if (state.sfxEnabled) playSfx("pop");
     };
     $("authTrigger").onclick = openAuthModal;
     $("syncPill").onclick = () => {
