@@ -3,9 +3,22 @@
 
 (function () {
   const D = window.JOURNAL_DATA;
+  const FEED = window.DAILY_FEED || {};
   const ISLAND = window.ISLAND_BANK;
   const Cloud = window.JournalCloud;
   const AUDIO_MAP = window.AUDIO_MANIFEST || {};
+
+  // Merge automated daily feed (extra rules, freshly tailored micro-lessons & quiz)
+  if (FEED.extraRules && typeof FEED.extraRules === "object") {
+    Object.assign(D.grammarTracker.rules, FEED.extraRules);
+  }
+  if (Array.isArray(FEED.extraLessons) && FEED.extraLessons.length) {
+    const existingTags = new Set(FEED.extraLessons.map((l) => l[0]));
+    D.lessons = [...FEED.extraLessons, ...D.lessons.filter((l) => !existingTags.has(l[0]))];
+  }
+  if (Array.isArray(FEED.dailyQuiz) && FEED.dailyQuiz.length) {
+    D.quiz = FEED.dailyQuiz;
+  }
 
   const STORAGE_KEY = "justin-english-journal-v2";
   const QUEUE_KEY = STORAGE_KEY + ":pending";
@@ -1101,6 +1114,7 @@
 
     view.innerHTML = `
       ${renderLockBanner()}
+      ${FEED.summary ? `<div class="callout callout-success" style="margin-bottom:16px"><strong>✨ 每日智能更新（${esc(FEED.updatedDate || nowDay)}）：</strong>${esc(FEED.summary)}</div>` : ""}
       <div class="lesson-layout">
         <section class="card">
           <div class="row-between" style="margin-bottom:8px">
