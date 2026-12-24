@@ -17,8 +17,8 @@
 
 | Unit | 教材原题 | 核心中文概括 | 对应 ruleKey | 状态 | 备注 / 推进优先级 |
 |---:|---|---|---|---|---|
-| 1 | am/is/are | be 动词现在时（肯定与否定：I'm / he isn't / they aren't） | `be-present` | ⬜ | **下一批优先** |
-| 2 | am/is/are (questions) | be 动词一般疑问句（Are you …? / Is it …? 与简答） | `be-questions` | ⬜ | **下一批优先** |
+| 1 | am/is/are | be 动词现在时（肯定与否定：I'm / he isn't / they aren't） | `be-present` | ✅ | 2026-12-24 已学 |
+| 2 | am/is/are (questions) | be 动词一般疑问句（Are you …? / Is it …? 与简答） | `be-questions` | ✅ | 2026-12-24 已学 |
 | 3 | I am doing (present continuous) | 现在进行时（正在做某事：am/is/are + 动词-ing） | `present-continuous` | ⬜ | **下一批优先**（等 `want to` / `like -ing` 切换稳固后引入） |
 | 4 | are you doing? (present continuous questions) | 现在进行时疑问句（What are you doing? / Is he playing?） | `present-continuous-q` | ⬜ | 紧随 Unit 3 |
 | 5 | I do/work/like etc. (present simple) | 一般现在时肯定句（第三人称单数 +s/-es，has） | `present-third-person` | 🔄 | 已学，继续巩固三单 |
@@ -164,3 +164,4 @@
 
 ## 更新记录
 - **2026-12-23**：基于《Essential Grammar in Use》（第 4 版，115 Units）建立 4 阶段系统学习路线图，标注 Justin 截至 2026-12-23 已学/巩固中单元，并对接每日自动化出题流程（下一批优先推进阶段一的 Unit 1 `am/is/are`、Unit 2 `am/is/are questions`、Unit 9 `have/has`、Unit 35 `Do this! / Let's …`、Unit 64 `-'s`、Unit 74 `this/that/these/those`）。
+- **2026-12-24**：完成阶段一 Unit 1（`be-present`：`am/is/are` 肯定与否定）与 Unit 2（`be-questions`：`Are you …? / Is it …?` 疑问与简答），状态更新为 `✅`；下一批优先推进阶段一 Unit 9（`have/has`）与 Unit 35（`Do this! / Let's …`）或 Unit 3–4（现在进行时）。
