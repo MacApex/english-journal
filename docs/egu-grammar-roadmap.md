@@ -25,8 +25,8 @@
 | 6 | I don't … (present simple negative) | 一般现在时否定句（don't / doesn't + 动词原形） | `dont-doesnt` | ✅ | 2026-12-21 已学 |
 | 7 | Do you … ? (present simple questions) | 一般现在时一般疑问句（Do / Does + 主语 + 原形） | `do-does-question` | ✅ | 2026-12-22 已学 |
 | 8 | I am doing (present continuous) and I do (present simple) | 区分“此刻正在做”与“平时经常做” | `continuous-vs-simple` | ⬜ | 紧随 Unit 4 |
-| 9 | I have … and I've got … | 表达拥有（have / has 与 I've got） | `have-has` | ⬜ | **下一批优先**（极实用，零 `-ing` 干扰） |
-| 35 | Do this! Don't do that! Let's do this! | 祈使句与提议（动词原形开头 / Don't … / Let's …） | `imperatives-lets` | ⬜ | **下一批优先**（简单实用，贴合游戏指令） |
+| 9 | I have … and I've got … | 表达拥有（have / has 与 I've got） | `have-has` | ✅ | 2026-12-25 已学 |
+| 35 | Do this! Don't do that! Let's do this! | 祈使句与提议（动词原形开头 / Don't … / Let's …） | `imperatives-lets` | ✅ | 2026-12-25 已学 |
 | 52 | to … (I want to do) and -ing (I enjoy doing) | 动词搭配：`want to + 原形` vs `like/enjoy + -ing` | `want-to` / `like-verb` | 🔄 | 2026-12-23 专项对比巩固中 |
 | 59 | I/me, he/him, they/them etc. | 人称代词主格与宾格 | `pronoun-subject` / `pronoun-object` | 🔄 | 代词岛 600 题持续巩固 |
 | 60 | my/his/their etc. | 形容词性物主代词（+ 名词） | `possessive-adjective` | 🔄 | 代词岛 600 题持续巩固 |
@@ -165,3 +165,4 @@
 ## 更新记录
 - **2026-12-23**：基于《Essential Grammar in Use》（第 4 版，115 Units）建立 4 阶段系统学习路线图，标注 Justin 截至 2026-12-23 已学/巩固中单元，并对接每日自动化出题流程（下一批优先推进阶段一的 Unit 1 `am/is/are`、Unit 2 `am/is/are questions`、Unit 9 `have/has`、Unit 35 `Do this! / Let's …`、Unit 64 `-'s`、Unit 74 `this/that/these/those`）。
 - **2026-12-24**：完成阶段一 Unit 1（`be-present`：`am/is/are` 肯定与否定）与 Unit 2（`be-questions`：`Are you …? / Is it …?` 疑问与简答），状态更新为 `✅`；下一批优先推进阶段一 Unit 9（`have/has`）与 Unit 35（`Do this! / Let's …`）或 Unit 3–4（现在进行时）。
+- **2026-12-25**：完成阶段一 Unit 9（`have-has`：`have / has` 与 `I've got` 表达拥有）与 Unit 35（`imperatives-lets`：祈使句与提议 `Do this! / Don't …! / Let's …!`），状态更新为 `✅`；同时回炉巩固 Unit 1/2 防“be 动词 + 动作原形叠罗汉”与 `Are you` vs `Do you` 区分；下一批优先推进阶段一 Unit 64（`-'s` 所有格）与 Unit 74（`this/that/these/those`）或 Unit 85（形容词），待 `be` 与动作动词边界彻底稳固后再引入 Unit 3–4（现在进行时）。
