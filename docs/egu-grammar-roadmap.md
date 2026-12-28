@@ -32,10 +32,10 @@
 | 60 | my/his/their etc. | 形容词性物主代词（+ 名词） | `possessive-adjective` | 🔄 | 代词岛 600 题持续巩固 |
 | 61 | Whose is this? It's mine/yours/hers etc. | 名词性物主代词（可单独使用）与 Whose 提问 | `possessive-pronoun` | 🔄 | 代词岛已练，可补 Whose 句型 |
 | 62 | I/me/my/mine | 四类人称/物主代词总复习 | `pronouns-review` | 🔄 | 代词岛综合训练 |
-| 64 | -'s (Kate's camera / my brother's car etc.) | 名词所有格 `'s`（某人的东西，如 Max's game） | `possessive-s` | ⬜ | **下一批优先** |
+| 64 | -'s (Kate's camera / my brother's car etc.) | 名词所有格 `'s`（某人的东西，如 Max's game） | `possessive-s` | ✅ | 2026-12-28 已学 |
 | 65 | a/an … | 不定冠词 `a / an`（单数可数名词不裸奔） | `countable-singular` | 🔄 | 持续巩固中 |
 | 66 | train(s), bus(es) (singular and plural) | 名词单数变复数规则（-s / -es / -ies / 不规则） | `countable-singular` | 🔄 | 泛指复数巩固中，可补不规则复数 |
-| 74 | this/that/these/those | 指示代词（这/那/这些/那些） | `this-that-these-those` | ⬜ | **下一批优先** |
+| 74 | this/that/these/those | 指示代词（这/那/这些/那些） | `this-that-these-those` | ✅ | 2026-12-28 已学 |
 | 85 | old/nice/interesting etc. (adjectives) | 形容词用法（名词前、be/feel/look 后） | `adjectives-basics` | ⬜ | **下一批优先** |
 | 93 | He speaks English very well. (word order 1) | 基础语序：主谓宾紧挨 + 地点在前、时间在后 | `word-order-svo` | ⬜ | 优先安排 |
 | 94 | always/usually/often etc. (word order 2) | 频率副词位置（实义动词前、be 动词后） | `adverbs-frequency` | ⬜ | 优先安排 |
@@ -166,3 +166,4 @@
 - **2026-12-23**：基于《Essential Grammar in Use》（第 4 版，115 Units）建立 4 阶段系统学习路线图，标注 Justin 截至 2026-12-23 已学/巩固中单元，并对接每日自动化出题流程（下一批优先推进阶段一的 Unit 1 `am/is/are`、Unit 2 `am/is/are questions`、Unit 9 `have/has`、Unit 35 `Do this! / Let's …`、Unit 64 `-'s`、Unit 74 `this/that/these/those`）。
 - **2026-12-24**：完成阶段一 Unit 1（`be-present`：`am/is/are` 肯定与否定）与 Unit 2（`be-questions`：`Are you …? / Is it …?` 疑问与简答），状态更新为 `✅`；下一批优先推进阶段一 Unit 9（`have/has`）与 Unit 35（`Do this! / Let's …`）或 Unit 3–4（现在进行时）。
 - **2026-12-25**：完成阶段一 Unit 9（`have-has`：`have / has` 与 `I've got` 表达拥有）与 Unit 35（`imperatives-lets`：祈使句与提议 `Do this! / Don't …! / Let's …!`），状态更新为 `✅`；同时回炉巩固 Unit 1/2 防“be 动词 + 动作原形叠罗汉”与 `Are you` vs `Do you` 区分；下一批优先推进阶段一 Unit 64（`-'s` 所有格）与 Unit 74（`this/that/these/those`）或 Unit 85（形容词），待 `be` 与动作动词边界彻底稳固后再引入 Unit 3–4（现在进行时）。
+- **2026-12-28**：完成阶段一 Unit 64（`possessive-s`：名词所有格 `'s`）与 Unit 74（`this-that-these-those`：指示代词单复数与远近），状态更新为 `✅`；同时针对 12-25 练习回炉巩固 `have/has + 名词` 不叠动作、单数可数名词 `an FPS game` vs `FPS games` 及规则过去式 `+ed`；下一批优先推进阶段一 Unit 85（形容词基础 `adjectives-basics`）与 Unit 93/94（基础语序与频率副词）或 Unit 103（时间介词 `at/on/in`），并在合适时机引入 Unit 3–4（现在进行时）。
