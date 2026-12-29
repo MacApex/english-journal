@@ -36,9 +36,9 @@
 | 65 | a/an … | 不定冠词 `a / an`（单数可数名词不裸奔） | `countable-singular` | 🔄 | 持续巩固中 |
 | 66 | train(s), bus(es) (singular and plural) | 名词单数变复数规则（-s / -es / -ies / 不规则） | `countable-singular` | 🔄 | 泛指复数巩固中，可补不规则复数 |
 | 74 | this/that/these/those | 指示代词（这/那/这些/那些） | `this-that-these-those` | ✅ | 2026-12-28 已学 |
-| 85 | old/nice/interesting etc. (adjectives) | 形容词用法（名词前、be/feel/look 后） | `adjectives-basics` | ⬜ | **下一批优先** |
-| 93 | He speaks English very well. (word order 1) | 基础语序：主谓宾紧挨 + 地点在前、时间在后 | `word-order-svo` | ⬜ | 优先安排 |
-| 94 | always/usually/often etc. (word order 2) | 频率副词位置（实义动词前、be 动词后） | `adverbs-frequency` | ⬜ | 优先安排 |
+| 85 | old/nice/interesting etc. (adjectives) | 形容词用法（名词前、be/feel/look 后） | `adjectives-basics` | ✅ | 2026-12-29 已学 |
+| 93 | He speaks English very well. (word order 1) | 基础语序：主谓宾紧挨 + 地点在前、时间在后 | `word-order-svo` | ⬜ | **下一批优先** |
+| 94 | always/usually/often etc. (word order 2) | 频率副词位置（实义动词前、be 动词后） | `adverbs-frequency` | ✅ | 2026-12-29 已学 |
 | 97 | and, but, or, so, because | 基础并列与因果连词 | `comma-splice` | ✅ | 已学，可结合长句巩固 |
 | 98 | When … | 时间状语从句 `When + 主语 + 动词` | `clause-subject` | ✅ | 已学 |
 | 103 | at 8 o'clock, on Monday, in April | 基础时间介词 `at / on / in` | `prep-time-at-on-in` | ⬜ | 优先安排 |
@@ -167,3 +167,4 @@
 - **2026-12-24**：完成阶段一 Unit 1（`be-present`：`am/is/are` 肯定与否定）与 Unit 2（`be-questions`：`Are you …? / Is it …?` 疑问与简答），状态更新为 `✅`；下一批优先推进阶段一 Unit 9（`have/has`）与 Unit 35（`Do this! / Let's …`）或 Unit 3–4（现在进行时）。
 - **2026-12-25**：完成阶段一 Unit 9（`have-has`：`have / has` 与 `I've got` 表达拥有）与 Unit 35（`imperatives-lets`：祈使句与提议 `Do this! / Don't …! / Let's …!`），状态更新为 `✅`；同时回炉巩固 Unit 1/2 防“be 动词 + 动作原形叠罗汉”与 `Are you` vs `Do you` 区分；下一批优先推进阶段一 Unit 64（`-'s` 所有格）与 Unit 74（`this/that/these/those`）或 Unit 85（形容词），待 `be` 与动作动词边界彻底稳固后再引入 Unit 3–4（现在进行时）。
 - **2026-12-28**：完成阶段一 Unit 64（`possessive-s`：名词所有格 `'s`）与 Unit 74（`this-that-these-those`：指示代词单复数与远近），状态更新为 `✅`；同时针对 12-25 练习回炉巩固 `have/has + 名词` 不叠动作、单数可数名词 `an FPS game` vs `FPS games` 及规则过去式 `+ed`；下一批优先推进阶段一 Unit 85（形容词基础 `adjectives-basics`）与 Unit 93/94（基础语序与频率副词）或 Unit 103（时间介词 `at/on/in`），并在合适时机引入 Unit 3–4（现在进行时）。
+- **2026-12-29**：完成阶段一 Unit 85（`adjectives-basics`：形容词两大位置及不变复数）与 Unit 94（`adverbs-frequency`：频率副词 `always/usually/often/sometimes/never` 位置），状态更新为 `✅`；同时针对 12-28 练习回炉巩固 `like + -ing`（告别 `like eat`）、名词所有格 `'s` 不丢撇号及 `This/These` 与 `There` 区分；下一批优先推进阶段一 Unit 93（基础语序 `word-order-svo`）、Unit 103（时间介词 `at/on/in`）或 Unit 106–107（地点介词 `in/at/on`），随后引入 Unit 3–4（现在进行时）。
