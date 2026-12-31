@@ -42,8 +42,8 @@
 | 97 | and, but, or, so, because | 基础并列与因果连词 | `comma-splice` | ✅ | 已学，可结合长句巩固 |
 | 98 | When … | 时间状语从句 `When + 主语 + 动词` | `clause-subject` | ✅ | 已学 |
 | 103 | at 8 o'clock, on Monday, in April | 基础时间介词 `at / on / in` | `prep-time-at-on-in` | ✅ | 2026-12-30 已学 |
-| 106 | in, at, on (places 1) | 基础地点介词 1（在里面 / 在表面 / 在某点） | `prep-place-1` | ⬜ | 优先安排 |
-| 107 | in, at, on (places 2) | 基础地点介词 2（in bed / at home / at school / on a bus） | `prep-place-2` | ⬜ | 紧随 Unit 106 |
+| 106 | in, at, on (places 1) | 基础地点介词 1（在里面 / 在表面 / 在某点） | `prep-place-1` | ✅ | 2026-12-31 已学 |
+| 107 | in, at, on (places 2) | 基础地点介词 2（in bed / at home / at school / on a bus） | `prep-place-2` | ✅ | 2026-12-31 已学 |
 
 ---
 
@@ -169,3 +169,4 @@
 - **2026-12-28**：完成阶段一 Unit 64（`possessive-s`：名词所有格 `'s`）与 Unit 74（`this-that-these-those`：指示代词单复数与远近），状态更新为 `✅`；同时针对 12-25 练习回炉巩固 `have/has + 名词` 不叠动作、单数可数名词 `an FPS game` vs `FPS games` 及规则过去式 `+ed`；下一批优先推进阶段一 Unit 85（形容词基础 `adjectives-basics`）与 Unit 93/94（基础语序与频率副词）或 Unit 103（时间介词 `at/on/in`），并在合适时机引入 Unit 3–4（现在进行时）。
 - **2026-12-29**：完成阶段一 Unit 85（`adjectives-basics`：形容词两大位置及不变复数）与 Unit 94（`adverbs-frequency`：频率副词 `always/usually/often/sometimes/never` 位置），状态更新为 `✅`；同时针对 12-28 练习回炉巩固 `like + -ing`（告别 `like eat`）、名词所有格 `'s` 不丢撇号及 `This/These` 与 `There` 区分；下一批优先推进阶段一 Unit 93（基础语序 `word-order-svo`）、Unit 103（时间介词 `at/on/in`）或 Unit 106–107（地点介词 `in/at/on`），随后引入 Unit 3–4（现在进行时）。
 - **2026-12-30**：完成阶段一 Unit 93（`word-order-svo`：主谓宾紧挨、地点在前时间在后）与 Unit 103（`prep-time-at-on-in`：基础时间介词 `at / on / in`），状态更新为 `✅`；同时针对 12-29 练习回炉巩固频率副词配平时习惯动词原形（修正 `I never eating`）、可数名词泛指与 `-es` 复数（修正 `sandwich` / `mushroom`）及指示代词单复数对齐（避免误选 `This / There`）；下一批优先推进阶段一 Unit 106–107（地点介词 `in / at / on`）或 Unit 3–4（现在进行时）。
+- **2026-12-31**：完成阶段一 Unit 106（`prep-place-1`：地点介词 `in / on / at` 区分空间、表面与点位）与 Unit 107（`prep-place-2`：常见固定地点搭配 `at home / at school / in bed / on a bus`），状态更新为 `✅`；同时针对 12-30 练习回炉巩固时间介词与整点拼写（修正 `on 6'clock` / `at morning`）、`like + -ing`（修正 `I like eat noodles.`）及 `a / an` 与复数（修正 `a egg` / `FPS game`）；至此阶段一除现在进行时（Unit 3、4、8）外其余 `⬜` 单元已全部完成，下一批优先推进阶段一 Unit 3（`present-continuous`）与 Unit 4（`present-continuous-q`）。
