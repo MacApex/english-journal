@@ -315,5 +315,22 @@ window.AUDIO_MANIFEST = {
   "i like eating noodles.": "./audio/sentences/sd_i-like-eating-noodles_32f09d.m4a",
   "this book is cheap.": "./audio/sentences/sd_this-book-is-cheap_f7d3fe.m4a",
   "i play fps games at home in the morning.": "./audio/sentences/sd_i-play-fps-games-at-home-in-_4ec605.m4a",
-  "i go to school at 6 o'clock.": "./audio/sentences/sd_i-go-to-school-at-6-o-clock_4d13b3.m4a"
+  "i go to school at 6 o'clock.": "./audio/sentences/sd_i-go-to-school-at-6-o-clock_4d13b3.m4a",
+  "download": "./audio/vocab/vd_download_fd4564.m4a",
+  "design": "./audio/vocab/vd_design_31c13f.m4a",
+  "sell": "./audio/vocab/vd_sell_832532.m4a",
+  "justin usually rests at home on new year's day.": "./audio/sentences/sd_justin-usually-rests-at-home_2426d7.m4a",
+  "my cousin is reading a comic book on the train to hangzhou.": "./audio/sentences/sd_my-cousin-is-reading-a-comic_f7ceb9.m4a",
+  "the new year game live stream starts at 9 o'clock.": "./audio/sentences/sd_the-new-year-game-live-strea_cb63a1.m4a",
+  "we have a small board game club on saturday.": "./audio/sentences/sd_we-have-a-small-board-game-c_01bf57.m4a",
+  "my brother likes designing cool game posters.": "./audio/sentences/sd_my-brother-likes-designing-c_2cf20d.m4a",
+  "do you like downloading new apps on your tablet?": "./audio/sentences/sd_do-you-like-downloading-new-_b3fde4.m4a",
+  "be quiet! max is downloading a new fps game right now.": "./audio/sentences/sd_be-quiet-max-is-downloading-_c83e8a.m4a",
+  "look at that stall! two students are selling homemade lemonade today.": "./audio/sentences/sd_look-at-that-stall-two-stude_67dd9f.m4a",
+  "are you watching the game match right now?": "./audio/sentences/sd_are-you-watching-the-game-ma_c95da6.m4a",
+  "is max designing a new game map right now?": "./audio/sentences/sd_is-max-designing-a-new-game-_67917e.m4a",
+  "our new year party begins at 8 o'clock tonight.": "./audio/sentences/sd_our-new-year-party-begins-at_31cd0f.m4a",
+  "my friends like visiting new game stores on weekends.": "./audio/sentences/sd_my-friends-like-visiting-new_60e6c0.m4a",
+  "look! justin is designing a cool logo for his mini shop right now.": "./audio/sentences/sd_look-justin-is-designing-a-c_6f563d.m4a",
+  "what are they selling at that holiday shop right now?": "./audio/sentences/sd_what-are-they-selling-at-tha_82a1f2.m4a"
 };

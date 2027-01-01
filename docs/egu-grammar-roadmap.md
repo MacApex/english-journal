@@ -19,8 +19,8 @@
 |---:|---|---|---|---|---|
 | 1 | am/is/are | be 动词现在时（肯定与否定：I'm / he isn't / they aren't） | `be-present` | ✅ | 2026-12-24 已学 |
 | 2 | am/is/are (questions) | be 动词一般疑问句（Are you …? / Is it …? 与简答） | `be-questions` | ✅ | 2026-12-24 已学 |
-| 3 | I am doing (present continuous) | 现在进行时（正在做某事：am/is/are + 动词-ing） | `present-continuous` | ⬜ | **下一批优先**（等 `want to` / `like -ing` 切换稳固后引入） |
-| 4 | are you doing? (present continuous questions) | 现在进行时疑问句（What are you doing? / Is he playing?） | `present-continuous-q` | ⬜ | 紧随 Unit 3 |
+| 3 | I am doing (present continuous) | 现在进行时（正在做某事：am/is/are + 动词-ing） | `present-continuous` | ✅ | 2027-01-01 已学 |
+| 4 | are you doing? (present continuous questions) | 现在进行时疑问句（What are you doing? / Is he playing?） | `present-continuous-q` | ✅ | 2027-01-01 已学 |
 | 5 | I do/work/like etc. (present simple) | 一般现在时肯定句（第三人称单数 +s/-es，has） | `present-third-person` | 🔄 | 已学，继续巩固三单 |
 | 6 | I don't … (present simple negative) | 一般现在时否定句（don't / doesn't + 动词原形） | `dont-doesnt` | ✅ | 2026-12-21 已学 |
 | 7 | Do you … ? (present simple questions) | 一般现在时一般疑问句（Do / Does + 主语 + 原形） | `do-does-question` | ✅ | 2026-12-22 已学 |
@@ -170,3 +170,4 @@
 - **2026-12-29**：完成阶段一 Unit 85（`adjectives-basics`：形容词两大位置及不变复数）与 Unit 94（`adverbs-frequency`：频率副词 `always/usually/often/sometimes/never` 位置），状态更新为 `✅`；同时针对 12-28 练习回炉巩固 `like + -ing`（告别 `like eat`）、名词所有格 `'s` 不丢撇号及 `This/These` 与 `There` 区分；下一批优先推进阶段一 Unit 93（基础语序 `word-order-svo`）、Unit 103（时间介词 `at/on/in`）或 Unit 106–107（地点介词 `in/at/on`），随后引入 Unit 3–4（现在进行时）。
 - **2026-12-30**：完成阶段一 Unit 93（`word-order-svo`：主谓宾紧挨、地点在前时间在后）与 Unit 103（`prep-time-at-on-in`：基础时间介词 `at / on / in`），状态更新为 `✅`；同时针对 12-29 练习回炉巩固频率副词配平时习惯动词原形（修正 `I never eating`）、可数名词泛指与 `-es` 复数（修正 `sandwich` / `mushroom`）及指示代词单复数对齐（避免误选 `This / There`）；下一批优先推进阶段一 Unit 106–107（地点介词 `in / at / on`）或 Unit 3–4（现在进行时）。
 - **2026-12-31**：完成阶段一 Unit 106（`prep-place-1`：地点介词 `in / on / at` 区分空间、表面与点位）与 Unit 107（`prep-place-2`：常见固定地点搭配 `at home / at school / in bed / on a bus`），状态更新为 `✅`；同时针对 12-30 练习回炉巩固时间介词与整点拼写（修正 `on 6'clock` / `at morning`）、`like + -ing`（修正 `I like eat noodles.`）及 `a / an` 与复数（修正 `a egg` / `FPS game`）；至此阶段一除现在进行时（Unit 3、4、8）外其余 `⬜` 单元已全部完成，下一批优先推进阶段一 Unit 3（`present-continuous`）与 Unit 4（`present-continuous-q`）。
+- **2027-01-01**：完成阶段一 Unit 3（`present-continuous`：现在进行时陈述句 `am/is/are + 动词-ing`）与 Unit 4（`present-continuous-q`：现在进行时疑问句 `Am/Is/Are + 主语 + 动词-ing`），状态更新为 `✅`；同时结合 12-30 练习与 12-31 跨年未打卡情况，回炉巩固日常固定地点搭配（`prep-place-2`）、时间介词与整点（`prep-time-at-on-in`）及 `like + -ing`（`like-verb`）；下一批优先推进阶段一最后 1 个 `⬜` 单元 Unit 8（`continuous-vs-simple`：区分“此刻正在做”与“平时经常做”），并开启阶段二首个单元 Unit 10（`was-were`）。
